@@ -110,8 +110,8 @@ select {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(21, 32, 28, 0.2) 0%, rgba(21, 32, 28, 0.75) 100%),
-    radial-gradient(ellipse 70% 60% at 50% 42%, #4a6b5c 0%, #2a3d36 45%, #15201c 100%);
+    linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%),
+    url("../assets/brand/hero-bg.svg") center / cover no-repeat;
   transform: scale(1.02);
   animation: heroDrift 18s ease-in-out infinite alternate;
 }
