@@ -119,37 +119,49 @@
     return /does not match|not exist|sha|conflict|409|422/i.test(msg);
   }
 
+  // Serialize all repo writes so Contents SHA updates never overlap
+  let writeChain = Promise.resolve();
+  function enqueueWrite(task) {
+    const run = writeChain.catch(() => {}).then(task);
+    writeChain = run.catch(() => {});
+    return run;
+  }
+
   async function saveJson(path, data, message, retries = 6) {
-    const json = JSON.stringify(data, null, 2) + "\n";
-    const content = toBase64(json);
-    let lastError;
-    for (let attempt = 0; attempt < retries; attempt++) {
-      try {
-        const existing = await getFile(path);
-        return await putFile(path, content, message, existing?.sha);
-      } catch (err) {
-        lastError = err;
-        if (!isShaConflict(err) || attempt === retries - 1) throw err;
-        await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
+    return enqueueWrite(async () => {
+      const json = JSON.stringify(data, null, 2) + "\n";
+      const content = toBase64(json);
+      let lastError;
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const existing = await getFile(path);
+          return await putFile(path, content, message, existing?.sha);
+        } catch (err) {
+          lastError = err;
+          if (!isShaConflict(err) || attempt === retries - 1) throw err;
+          await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+        }
       }
-    }
-    throw lastError;
+      throw lastError;
+    });
   }
 
   async function uploadBlob(path, blob, message, retries = 6) {
-    const content = await blobToBase64(blob);
-    let lastError;
-    for (let attempt = 0; attempt < retries; attempt++) {
-      try {
-        const existing = await getFile(path);
-        return await putFile(path, content, message, existing?.sha);
-      } catch (err) {
-        lastError = err;
-        if (!isShaConflict(err) || attempt === retries - 1) throw err;
-        await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
+    return enqueueWrite(async () => {
+      const content = await blobToBase64(blob);
+      let lastError;
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const existing = await getFile(path);
+          return await putFile(path, content, message, existing?.sha);
+        } catch (err) {
+          lastError = err;
+          if (!isShaConflict(err) || attempt === retries - 1) throw err;
+          await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+        }
       }
-    }
-    throw lastError;
+      throw lastError;
+    });
   }
 
   async function verifyToken() {

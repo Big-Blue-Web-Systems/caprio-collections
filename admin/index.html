@@ -106,7 +106,7 @@
           <h2 id="product-modal-title" style="font-family: var(--font-display)">
             Product
           </h2>
-          <form id="product-form" class="form-grid">
+          <form id="product-form" class="form-grid" novalidate>
             <input type="hidden" id="product-id" />
             <input type="hidden" id="product-collection-id" />
             <div class="form-row">
@@ -119,7 +119,7 @@
             </div>
             <div class="form-row">
               <label for="product-affiliate">Affiliate URL</label>
-              <input id="product-affiliate" type="url" placeholder="https://" />
+              <input id="product-affiliate" type="text" inputmode="url" placeholder="https://" />
             </div>
             <div class="form-row">
               <label>Thumbnail</label>

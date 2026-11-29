@@ -558,14 +558,28 @@
   }
 
   async function withSave(action, message) {
+    const snapshot = JSON.parse(JSON.stringify(state));
     try {
       await action();
       await persist(message);
       renderCollections();
+      renderLandingPreview();
+      return true;
     } catch (err) {
       console.error(err);
+      state = Store.normalize(snapshot);
       setBanner(appStatus, err.message, "error");
+      renderCollections();
+      renderLandingPreview();
+      return false;
     }
+  }
+
+  function normalizeAffiliateUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return `https://${raw}`;
   }
 
   function openProductModal(colId, product) {
@@ -821,22 +835,38 @@
     e.preventDefault();
     const colId = document.getElementById("product-collection-id").value;
     const col = findCollection(colId);
-    if (!col) return;
+    if (!col) {
+      setBanner(appStatus, "Could not find that collection. Reload and try again.", "error");
+      return;
+    }
+
+    const title = document.getElementById("product-title").value.trim();
+    if (!title) {
+      setBanner(appStatus, "Product title is required.", "error");
+      return;
+    }
 
     const id = document.getElementById("product-id").value || uid("prd");
+    document.getElementById("product-id").value = id;
     const payload = {
       id,
-      title: document.getElementById("product-title").value.trim(),
+      title,
       description: document.getElementById("product-description").value.trim(),
-      affiliateUrl: document.getElementById("product-affiliate").value.trim(),
+      affiliateUrl: normalizeAffiliateUrl(
+        document.getElementById("product-affiliate").value
+      ),
       thumbnail: document.getElementById("product-thumbnail").value.trim(),
       images: [...galleryDraft],
       archived: false,
       order: 0,
     };
 
-    await withSave(() => {
-      const existing = col.products.find((p) => p.id === id);
+    const saveBtn = productForm.querySelector('button[type="submit"]');
+    if (saveBtn) saveBtn.disabled = true;
+    const ok = await withSave(() => {
+      const latest = findCollection(colId);
+      if (!latest) throw new Error("Collection missing during save.");
+      const existing = latest.products.find((p) => p.id === id);
       if (existing) {
         Object.assign(existing, {
           ...payload,
@@ -844,12 +874,13 @@
           order: existing.order,
         });
       } else {
-        payload.order = col.products.length;
-        col.products.push(payload);
+        payload.order = latest.products.length;
+        latest.products.push(payload);
       }
     }, `Save product ${payload.title}`);
+    if (saveBtn) saveBtn.disabled = false;
 
-    closeProductModal();
+    if (ok) closeProductModal();
   });
 
   document.getElementById("gallery-list").addEventListener("click", (e) => {
