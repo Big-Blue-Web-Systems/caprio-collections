@@ -147,6 +147,9 @@
       <main class="collections wrap">
         ${editable("sectionKicker", "p", "section-kicker")}
         ${editable("sectionTitle", "h2", "section-title")}
+        <div class="collection-search">
+          ${editable("searchPlaceholder", "div", "collection-search__input landing-preview__search-ph")}
+        </div>
         <div class="landing-preview__note">
           Collections and products are managed below — only editable page copy is shown here.
           <div class="landing-preview__tile-sample">

@@ -1,12 +1,16 @@
 (function () {
   const listEl = document.getElementById("collection-list");
   const statusEl = document.getElementById("status");
+  const searchInput = document.getElementById("collection-search-input");
   const modal = document.getElementById("detail-modal");
   const mainImg = document.getElementById("detail-main-img");
   const thumbsEl = document.getElementById("detail-thumbs");
   const titleEl = document.getElementById("detail-title");
   const descEl = document.getElementById("detail-desc");
   const affiliateEl = document.getElementById("detail-affiliate");
+
+  let catalog = { collections: [] };
+  let activeQuery = "";
 
   function showStatus(message, type) {
     statusEl.textContent = message;
@@ -73,23 +77,122 @@
     document.body.style.overflow = "";
   }
 
-  function render(data) {
-    const view = Store.publicView(data);
-    if (!view.collections.length) {
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/'/g, "&#39;");
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function highlightText(text, query) {
+    const safe = escapeHtml(text);
+    const q = String(query || "").trim();
+    if (!q) return safe;
+    const re = new RegExp(`(${escapeRegExp(q)})`, "ig");
+    return safe.replace(re, '<mark class="search-hit">$1</mark>');
+  }
+
+  function matchesQuery(text, query) {
+    const q = String(query || "").trim().toLowerCase();
+    if (!q) return false;
+    return String(text || "").toLowerCase().includes(q);
+  }
+
+  function rankCollections(collections, query) {
+    const q = String(query || "").trim();
+    if (!q) {
+      return collections.map((col) => ({
+        ...col,
+        products: [...col.products],
+        collectionMatch: false,
+        matchCount: 0,
+      }));
+    }
+
+    return collections
+      .map((col) => {
+        const collectionMatch = matchesQuery(col.title, q);
+        const scoredProducts = col.products
+          .map((p) => ({
+            ...p,
+            productMatch: matchesQuery(p.title, q),
+          }))
+          .sort((a, b) => Number(b.productMatch) - Number(a.productMatch));
+
+        const matchingProducts = scoredProducts.filter((p) => p.productMatch);
+        const matchCount =
+          Number(collectionMatch) + matchingProducts.length;
+
+        return {
+          ...col,
+          products: scoredProducts,
+          collectionMatch,
+          matchCount,
+          matchingProductCount: matchingProducts.length,
+        };
+      })
+      .filter((col) => col.matchCount > 0)
+      .sort((a, b) => {
+        if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
+        if (Number(b.collectionMatch) !== Number(a.collectionMatch)) {
+          return Number(b.collectionMatch) - Number(a.collectionMatch);
+        }
+        return (a.order ?? 0) - (b.order ?? 0);
+      });
+  }
+
+  function render(query = activeQuery) {
+    activeQuery = query;
+    const base = Store.publicView(catalog);
+    const collections = rankCollections(base.collections, query);
+    const searching = Boolean(String(query || "").trim());
+
+    if (!base.collections.length) {
       listEl.innerHTML =
         '<div class="empty-state">No collections published yet.</div>';
       return;
     }
 
-    listEl.innerHTML = view.collections
+    if (searching && !collections.length) {
+      listEl.innerHTML =
+        '<div class="empty-state">No collections or products match that search.</div>';
+      return;
+    }
+
+    const copy = window.__SITE_COPY__ || SiteCopy.DEFAULT_COPY;
+
+    listEl.innerHTML = collections
       .map((col, index) => {
         const count = col.products.length;
-        const openClass = index === 0 ? "is-open" : "";
+        const forceOpen = searching || index === 0;
+        const colClass = [
+          "collection",
+          forceOpen ? "is-open" : "",
+          col.collectionMatch ? "is-search-match" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+
         const products = col.products
-          .map(
-            (p) => `
-            <article class="product-card" data-product-id="${p.id}" tabindex="0" role="button">
-              <h3 class="product-card__title">${escapeHtml(p.title)}</h3>
+          .map((p) => {
+            const cardClass = [
+              "product-card",
+              p.productMatch ? "is-search-match" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+            return `
+            <article class="${cardClass}" data-product-id="${p.id}" tabindex="0" role="button">
+              <h3 class="product-card__title">${highlightText(p.title, query)}</h3>
               <div class="product-card__thumb${p.thumbnail ? "" : " product-card__thumb--empty"}">
                 ${
                   p.thumbnail
@@ -98,17 +201,17 @@
                 }
               </div>
               <a class="product-card__link" href="${escapeAttr(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-affiliate>
-                ${escapeHtml((window.__SITE_COPY__ || SiteCopy.DEFAULT_COPY).tileAffiliateCta || "Buy Now")}
+                ${escapeHtml(copy.tileAffiliateCta || "Buy Now")}
               </a>
-            </article>`
-          )
+            </article>`;
+          })
           .join("");
 
         return `
-          <section class="collection ${openClass}" data-collection-id="${col.id}">
-            <button class="collection__toggle" type="button" aria-expanded="${index === 0}">
+          <section class="${colClass}" data-collection-id="${col.id}">
+            <button class="collection__toggle" type="button" aria-expanded="${forceOpen}">
               <span>
-                <h3 class="collection__title">${escapeHtml(col.title)}</h3>
+                <h3 class="collection__title">${highlightText(col.title, query)}</h3>
                 <span class="collection__meta">${count} product${count === 1 ? "" : "s"}</span>
               </span>
               <span class="collection__chevron" aria-hidden="true">▾</span>
@@ -124,9 +227,8 @@
       })
       .join("");
 
-    // Wire product lookup
     const productMap = new Map();
-    view.collections.forEach((c) =>
+    collections.forEach((c) =>
       c.products.forEach((p) => productMap.set(p.id, p))
     );
 
@@ -155,18 +257,6 @@
     });
   }
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function escapeAttr(str) {
-    return escapeHtml(str).replace(/'/g, "&#39;");
-  }
-
   modal.querySelectorAll("[data-close-modal]").forEach((el) => {
     el.addEventListener("click", closeDetail);
   });
@@ -177,10 +267,19 @@
     }
   });
 
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      render(searchInput.value);
+    }, 120);
+  });
+
   Promise.all([SiteCopy.loadCopy(), Store.loadStore()])
     .then(([copy, data]) => {
       SiteCopy.applyCopy(copy);
-      render(data);
+      catalog = data;
+      render("");
     })
     .catch((err) => {
       console.error(err);

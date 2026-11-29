@@ -14,6 +14,7 @@
     sectionTitle: "Explore by set",
     footerText: "© Caprio Collections. Affiliate links may earn a commission.",
     tileAffiliateCta: "Buy Now",
+    searchPlaceholder: "Search collections & products",
     detailAffiliateCta: "Shop this pick",
     detailNoDescription: "No description yet.",
   };
@@ -28,6 +29,7 @@
     { key: "heroCta", label: "Hero button", type: "text" },
     { key: "sectionKicker", label: "Collections kicker", type: "text" },
     { key: "sectionTitle", label: "Collections section title", type: "text" },
+    { key: "searchPlaceholder", label: "Search placeholder", type: "text" },
     { key: "tileAffiliateCta", label: "Product tile button", type: "text" },
     { key: "footerText", label: "Footer text", type: "textarea" },
     { key: "detailAffiliateCta", label: "Product detail button", type: "text" },
@@ -69,6 +71,12 @@
       const key = el.getAttribute("data-copy");
       if (!key || !(key in copy)) return;
       el.textContent = copy[key];
+    });
+
+    document.querySelectorAll("[data-copy-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-copy-placeholder");
+      if (!key || !(key in copy)) return;
+      el.setAttribute("placeholder", copy[key]);
     });
 
     const hero = document.querySelector("section.hero");

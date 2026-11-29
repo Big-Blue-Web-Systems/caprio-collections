@@ -35,6 +35,20 @@
     <main class="collections wrap" id="collections">
       <p class="section-kicker" data-copy="sectionKicker">Collections</p>
       <h2 class="section-title" data-copy="sectionTitle">Explore by set</h2>
+      <div class="collection-search">
+        <label class="collection-search__label" for="collection-search-input">
+          Search
+        </label>
+        <input
+          id="collection-search-input"
+          class="collection-search__input"
+          type="search"
+          data-copy-placeholder="searchPlaceholder"
+          placeholder="Search collections &amp; products"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
       <div id="status" class="status-banner hidden" role="status"></div>
       <div id="collection-list" aria-live="polite"></div>
     </main>
