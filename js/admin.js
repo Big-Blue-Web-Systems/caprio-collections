@@ -47,7 +47,10 @@
   function friendlyError(err) {
     const msg = String(err?.message || err || "Something went wrong.");
     if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
-      return "Couldn’t reach GitHub to save. Check your connection and try again.";
+      return "Couldn’t reach GitHub (browser blocked the request). Hard-refresh admin, confirm you’re signed in, and try again.";
+    }
+    if (/GitHub API\s*\(/i.test(msg)) {
+      return msg.replace(/^GitHub API\s*/i, "GitHub ");
     }
     if (/GitHub API:\s*/i.test(msg)) {
       return msg.replace(/^GitHub API:\s*/i, "GitHub: ");

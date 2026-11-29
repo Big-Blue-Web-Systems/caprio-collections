@@ -31,12 +31,12 @@
     });
 
     if (!res.ok) {
-      let detail = res.statusText;
+      let detail = res.statusText || `HTTP ${res.status}`;
       try {
         const body = await res.json();
         detail = body.message || detail;
       } catch (_) {}
-      throw new Error(`GitHub API: ${detail}`);
+      throw new Error(`GitHub API (${res.status}): ${detail}`);
     }
 
     if (res.status === 204) return null;
@@ -67,14 +67,10 @@
       .map(encodeURIComponent)
       .join("/");
     try {
+      // Cache-bust with query param only — custom Cache-Control/Pragma headers
+      // can fail GitHub's CORS preflight and surface as "Failed to fetch".
       return await request(
-        `/repos/${owner}/${repo}/contents/${encoded}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`,
-        {
-          headers: {
-            "Cache-Control": "no-cache",
-            Pragma: "no-cache",
-          },
-        }
+        `/repos/${owner}/${repo}/contents/${encoded}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`
       );
     } catch (err) {
       if (String(err.message).includes("Not Found")) return null;
