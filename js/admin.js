@@ -193,11 +193,11 @@
   }
 
   function enqueueCopySave() {
-    if (copySaveQueued) return;
     copySaveQueued = true;
     copySaveChain = copySaveChain
       .catch(() => {})
       .then(async () => {
+        if (!copySaveQueued) return;
         copySaveQueued = false;
         await saveCopy();
       })
@@ -219,7 +219,8 @@
       "Update landing page copy"
     );
     // If newer edits landed while we were saving, queue another pass
-    if (seq !== copySaveSeq) {
+    if (seq !== copySaveSeq || copySaveQueued) {
+      copySaveQueued = true;
       enqueueCopySave();
       return;
     }

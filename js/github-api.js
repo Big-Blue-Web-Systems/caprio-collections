@@ -68,7 +68,13 @@
       .join("/");
     try {
       return await request(
-        `/repos/${owner}/${repo}/contents/${encoded}?ref=${branch}`
+        `/repos/${owner}/${repo}/contents/${encoded}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`,
+        {
+          headers: {
+            "Cache-Control": "no-cache",
+            Pragma: "no-cache",
+          },
+        }
       );
     } catch (err) {
       if (String(err.message).includes("Not Found")) return null;
@@ -110,26 +116,27 @@
 
   function isShaConflict(err) {
     const msg = String(err?.message || "");
-    return /does not match|sha|conflict|409/i.test(msg);
+    return /does not match|not exist|sha|conflict|409|422/i.test(msg);
   }
 
-  async function saveJson(path, data, message, retries = 3) {
+  async function saveJson(path, data, message, retries = 6) {
     const json = JSON.stringify(data, null, 2) + "\n";
+    const content = toBase64(json);
     let lastError;
     for (let attempt = 0; attempt < retries; attempt++) {
       try {
         const existing = await getFile(path);
-        return await putFile(path, toBase64(json), message, existing?.sha);
+        return await putFile(path, content, message, existing?.sha);
       } catch (err) {
         lastError = err;
         if (!isShaConflict(err) || attempt === retries - 1) throw err;
-        await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+        await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
       }
     }
     throw lastError;
   }
 
-  async function uploadBlob(path, blob, message, retries = 3) {
+  async function uploadBlob(path, blob, message, retries = 6) {
     const content = await blobToBase64(blob);
     let lastError;
     for (let attempt = 0; attempt < retries; attempt++) {
@@ -139,7 +146,7 @@
       } catch (err) {
         lastError = err;
         if (!isShaConflict(err) || attempt === retries - 1) throw err;
-        await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+        await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
       }
     }
     throw lastError;
