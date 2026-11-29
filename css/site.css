@@ -343,6 +343,36 @@ select {
   font-size: 0.9rem;
 }
 
+.site-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.site-footer__inner p {
+  margin: 0;
+}
+
+.footer-lock {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: rgba(21, 32, 28, 0.28);
+  text-decoration: none;
+  border-radius: 6px;
+  flex-shrink: 0;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.footer-lock:hover,
+.footer-lock:focus-visible {
+  color: rgba(21, 32, 28, 0.55);
+  background: rgba(21, 32, 28, 0.04);
+  outline: none;
+}
+
 /* Detail modal */
 .modal {
   position: fixed;
