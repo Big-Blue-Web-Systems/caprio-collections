@@ -95,7 +95,7 @@
       </div>
     </main>
 
-    <!-- Collection create / rename modal -->
+    <!-- Collection create / edit modal -->
     <div class="modal" id="collection-modal" aria-hidden="true">
       <div class="modal__backdrop" data-close-collection></div>
       <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 480px">
@@ -106,6 +106,7 @@
           <h2 id="collection-modal-title" style="font-family: var(--font-display); margin-top: 0">
             Collection
           </h2>
+          <div id="collection-modal-status" class="status-banner hidden" role="alert"></div>
           <form id="collection-form" class="form-grid">
             <input type="hidden" id="collection-edit-id" />
             <div class="form-row">
@@ -116,11 +117,25 @@
               <button class="btn btn-primary" type="submit" id="collection-submit">
                 Save collection
               </button>
+              <button
+                class="btn btn-ghost"
+                type="button"
+                id="collection-hide-btn"
+                hidden
+              >
+                Hide
+              </button>
               <button class="btn btn-ghost" type="button" data-close-collection>
                 Cancel
               </button>
             </div>
           </form>
+          <div id="collection-danger" class="modal-danger" hidden>
+            <p class="modal-danger__label">Danger zone</p>
+            <button class="btn btn-danger" type="button" id="collection-delete-btn">
+              Delete collection
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -128,7 +143,7 @@
     <!-- Confirm delete modal -->
     <div class="modal" id="confirm-modal" aria-hidden="true">
       <div class="modal__backdrop" data-close-confirm></div>
-      <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 440px">
+      <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 480px">
         <button class="modal__close" type="button" data-close-confirm aria-label="Close">
           ×
         </button>
@@ -136,9 +151,12 @@
           <h2 id="confirm-modal-title" style="font-family: var(--font-display); margin-top: 0">
             Confirm
           </h2>
-          <p id="confirm-modal-body" style="color: var(--ink-soft); margin: 0 0 1.25rem"></p>
+          <div id="confirm-modal-body" class="confirm-body"></div>
           <div class="form-actions">
             <button class="btn btn-danger" type="button" id="confirm-accept">Delete</button>
+            <button class="btn btn-secondary" type="button" id="confirm-alt" hidden>
+              Hide instead
+            </button>
             <button class="btn btn-ghost" type="button" data-close-confirm>Cancel</button>
           </div>
         </div>
@@ -199,11 +217,20 @@
             </div>
             <div class="form-actions">
               <button class="btn btn-primary" type="submit">Save product</button>
+              <button class="btn btn-ghost" type="button" id="product-hide-btn" hidden>
+                Hide
+              </button>
               <button class="btn btn-ghost" type="button" data-close-product>
                 Cancel
               </button>
             </div>
           </form>
+          <div id="product-danger" class="modal-danger" hidden>
+            <p class="modal-danger__label">Danger zone</p>
+            <button class="btn btn-danger" type="button" id="product-delete-btn">
+              Delete product
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -18,6 +18,7 @@
   const cropFile = document.getElementById("crop-file");
 
   let confirmAction = null;
+  let confirmAltAction = null;
 
   let state = { collections: [] };
   let copyState = SiteCopy.normalize(null);
@@ -320,7 +321,7 @@
         const productRows = products
           .map(
             (p) => `
-            <div class="product-admin${p.archived ? " is-hidden-item" : ""}" data-product-id="${p.id}" data-sortable-item>
+            <div class="product-admin${p.archived ? " is-hidden-item" : ""}" data-product-id="${p.id}" data-col="${col.id}" data-sortable-item data-open-product>
               <button type="button" class="drag-handle" aria-label="Drag to reorder product" title="Drag to reorder" data-drag-handle>
                 ${DRAG_HANDLE_SVG}
               </button>
@@ -332,9 +333,7 @@
                 <span>${p.archived ? "Hidden · " : ""}${escapeHtml(p.affiliateUrl || "No affiliate link")}</span>
               </div>
               <div class="product-admin__actions">
-                <button class="btn btn-secondary btn-sm" type="button" data-edit-product="${p.id}" data-col="${col.id}">Edit</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-product="${p.id}" data-col="${col.id}">${p.archived ? "Unhide" : "Hide"}</button>
-                <button class="btn btn-danger btn-sm" type="button" data-delete-product="${p.id}" data-col="${col.id}">Delete</button>
               </div>
             </div>`
           )
@@ -342,7 +341,7 @@
 
         return `
           <section class="collection-admin${col.archived ? " is-hidden-item" : ""}" data-collection-id="${col.id}" data-sortable-item>
-            <div class="collection-admin__head">
+            <div class="collection-admin__head" data-open-collection="${col.id}">
               <div class="collection-admin__title-row">
                 <button type="button" class="drag-handle" aria-label="Drag to reorder collection" title="Drag to reorder" data-drag-handle>
                   ${DRAG_HANDLE_SVG}
@@ -350,10 +349,8 @@
                 <h3>${escapeHtml(col.title)} ${col.archived ? '<span class="chip archived">Hidden</span>' : ""}</h3>
               </div>
               <div class="form-actions">
-                <button class="btn btn-secondary btn-sm" type="button" data-rename-col="${col.id}">Rename</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-col="${col.id}">${col.archived ? "Unhide" : "Hide"}</button>
                 <button class="btn btn-primary btn-sm" type="button" data-add-product="${col.id}">Add product</button>
-                <button class="btn btn-danger btn-sm" type="button" data-delete-col="${col.id}">Delete</button>
               </div>
             </div>
             <div class="product-admin-list" data-product-list data-col="${col.id}">
@@ -627,11 +624,24 @@
     document.getElementById("collection-edit-id").value = collection?.id || "";
     document.getElementById("collection-title").value = collection?.title || "";
     document.getElementById("collection-modal-title").textContent = collection
-      ? "Rename collection"
+      ? "Edit collection"
       : "New collection";
     document.getElementById("collection-submit").textContent = collection
       ? "Save changes"
       : "Create collection";
+
+    const hideBtn = document.getElementById("collection-hide-btn");
+    const danger = document.getElementById("collection-danger");
+    if (collection) {
+      hideBtn.hidden = false;
+      hideBtn.textContent = collection.archived ? "Unhide collection" : "Hide collection";
+      danger.hidden = false;
+    } else {
+      hideBtn.hidden = true;
+      danger.hidden = true;
+    }
+
+    setBanner(document.getElementById("collection-modal-status"), "", "");
     openModal(collectionModal);
     setTimeout(() => document.getElementById("collection-title").focus(), 50);
   }
@@ -640,12 +650,31 @@
     closeModal(collectionModal);
     collectionForm.reset();
     document.getElementById("collection-edit-id").value = "";
+    document.getElementById("collection-hide-btn").hidden = true;
+    document.getElementById("collection-danger").hidden = true;
+    setBanner(document.getElementById("collection-modal-status"), "", "");
   }
 
-  function openConfirmModal({ title, body, confirmLabel = "Delete", onConfirm }) {
+  function openConfirmModal({
+    title,
+    body,
+    confirmLabel = "Delete",
+    altLabel = "",
+    onConfirm,
+    onAlt = null,
+  }) {
     document.getElementById("confirm-modal-title").textContent = title;
     document.getElementById("confirm-modal-body").textContent = body;
     document.getElementById("confirm-accept").textContent = confirmLabel;
+    const altBtn = document.getElementById("confirm-alt");
+    if (altLabel && onAlt) {
+      altBtn.hidden = false;
+      altBtn.textContent = altLabel;
+      confirmAltAction = onAlt;
+    } else {
+      altBtn.hidden = true;
+      confirmAltAction = null;
+    }
     confirmAction = onConfirm;
     openModal(confirmModal);
   }
@@ -653,6 +682,58 @@
   function closeConfirmModal() {
     closeModal(confirmModal);
     confirmAction = null;
+    confirmAltAction = null;
+    document.getElementById("confirm-alt").hidden = true;
+  }
+
+  function requestDeleteCollection(col) {
+    const count = (col.products || []).length;
+    const productLine =
+      count === 0
+        ? "This collection has no products."
+        : count === 1
+          ? "All connected products will also be deleted (1 product)."
+          : `All connected products will also be deleted (${count} products).`;
+
+    openConfirmModal({
+      title: "Delete collection?",
+      body: `Deleting “${col.title}” can’t be undone.\n\n${productLine}\n\nMove products to another collection before deleting if you want to keep them, or hide this collection instead so it’s not visible to the public.`,
+      confirmLabel: "Delete collection",
+      altLabel: col.archived ? "" : "Hide instead",
+      onConfirm: async () => {
+        closeCollectionModal();
+        await withSave(() => {
+          state.collections = state.collections.filter((c) => c.id !== col.id);
+          reindex(state.collections);
+        }, `Delete collection ${col.title}`);
+      },
+      onAlt: col.archived
+        ? null
+        : async () => {
+            closeCollectionModal();
+            await withSave(() => {
+              const latest = findCollection(col.id);
+              if (latest) latest.archived = true;
+            }, `Hide collection ${col.title}`);
+          },
+    });
+  }
+
+  function requestDeleteProduct(colId, product) {
+    openConfirmModal({
+      title: "Delete product?",
+      body: `Delete “${product.title}”? This can’t be undone.`,
+      confirmLabel: "Delete product",
+      onConfirm: async () => {
+        closeProductModal();
+        await withSave(() => {
+          const latest = findCollection(colId);
+          if (!latest) return;
+          latest.products = latest.products.filter((p) => p.id !== product.id);
+          reindex(latest.products);
+        }, `Delete product ${product.title}`);
+      },
+    });
   }
 
   function openProductModal(colId, product) {
@@ -673,6 +754,18 @@
     document.getElementById("product-modal-title").textContent = product
       ? "Edit product"
       : "New product";
+
+    const hideBtn = document.getElementById("product-hide-btn");
+    const danger = document.getElementById("product-danger");
+    if (product) {
+      hideBtn.hidden = false;
+      hideBtn.textContent = product.archived ? "Unhide product" : "Hide product";
+      danger.hidden = false;
+    } else {
+      hideBtn.hidden = true;
+      danger.hidden = true;
+    }
+
     setBanner(productModalStatus(), "", "");
     openModal(productModal);
     setTimeout(() => document.getElementById("product-title").focus(), 50);
@@ -680,6 +773,8 @@
 
   function closeProductModal() {
     setBanner(productModalStatus(), "", "");
+    document.getElementById("product-hide-btn").hidden = true;
+    document.getElementById("product-danger").hidden = true;
     closeModal(productModal);
   }
 
@@ -828,9 +923,10 @@
 
   collectionForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const statusEl = document.getElementById("collection-modal-status");
     const title = document.getElementById("collection-title").value.trim();
     if (!title) {
-      setBanner(appStatus, "Collection title is required.", "error");
+      setBanner(statusEl, "Collection title is required.", "error");
       return;
     }
     const editId = document.getElementById("collection-edit-id").value;
@@ -841,33 +937,56 @@
     if (editId) {
       const col = findCollection(editId);
       if (!col) {
-        setBanner(appStatus, "Could not find that collection.", "error");
+        setBanner(statusEl, "Could not find that collection.", "error");
         submitBtn.disabled = false;
         return;
       }
-      if (title === col.title) {
-        submitBtn.disabled = false;
-        closeCollectionModal();
-        return;
-      }
-      ok = await withSave(() => {
-        col.title = title;
-      }, `Rename collection to ${title}`);
+      ok = await withSave(
+        () => {
+          col.title = title;
+        },
+        `Rename collection to ${title}`,
+        { errorBanner: statusEl }
+      );
     } else {
-      ok = await withSave(() => {
-        state.collections.push({
-          id: uid("col"),
-          title,
-          archived: false,
-          order: state.collections.length,
-          products: [],
-        });
-        reindex(Store.sortByOrder(state.collections));
-      }, `Add collection: ${title}`);
+      ok = await withSave(
+        () => {
+          state.collections.push({
+            id: uid("col"),
+            title,
+            archived: false,
+            order: state.collections.length,
+            products: [],
+          });
+          reindex(Store.sortByOrder(state.collections));
+        },
+        `Add collection: ${title}`,
+        { errorBanner: statusEl }
+      );
     }
 
     submitBtn.disabled = false;
     if (ok) closeCollectionModal();
+  });
+
+  document.getElementById("collection-hide-btn").addEventListener("click", async () => {
+    const editId = document.getElementById("collection-edit-id").value;
+    const col = findCollection(editId);
+    if (!col) return;
+    const ok = await withSave(
+      () => {
+        col.archived = !col.archived;
+      },
+      `${col.archived ? "Hide" : "Unhide"} collection ${col.title}`,
+      { errorBanner: document.getElementById("collection-modal-status") }
+    );
+    if (ok) closeCollectionModal();
+  });
+
+  document.getElementById("collection-delete-btn").addEventListener("click", () => {
+    const editId = document.getElementById("collection-edit-id").value;
+    const col = findCollection(editId);
+    if (col) requestDeleteCollection(col);
   });
 
   document.querySelectorAll("[data-close-collection]").forEach((el) => {
@@ -880,22 +999,45 @@
     if (typeof action === "function") await action();
   });
 
+  document.getElementById("confirm-alt").addEventListener("click", async () => {
+    const action = confirmAltAction;
+    closeConfirmModal();
+    if (typeof action === "function") await action();
+  });
+
   document.querySelectorAll("[data-close-confirm]").forEach((el) => {
     el.addEventListener("click", closeConfirmModal);
   });
 
+  document.getElementById("product-hide-btn").addEventListener("click", async () => {
+    const colId = document.getElementById("product-collection-id").value;
+    const productId = document.getElementById("product-id").value;
+    const product = findProduct(colId, productId);
+    if (!product) return;
+    const ok = await withSave(
+      () => {
+        product.archived = !product.archived;
+      },
+      `${product.archived ? "Hide" : "Unhide"} product ${product.title}`,
+      { errorBanner: productModalStatus() }
+    );
+    if (ok) closeProductModal();
+  });
+
+  document.getElementById("product-delete-btn").addEventListener("click", () => {
+    const colId = document.getElementById("product-collection-id").value;
+    const productId = document.getElementById("product-id").value;
+    const product = findProduct(colId, productId);
+    if (product) requestDeleteProduct(colId, product);
+  });
+
   collectionsEl.addEventListener("click", async (e) => {
-    const t = e.target.closest("button");
-    if (!t) return;
+    if (e.target.closest("[data-drag-handle]")) return;
 
-    if (t.dataset.renameCol) {
-      const col = findCollection(t.dataset.renameCol);
-      if (col) openCollectionModal(col);
-      return;
-    }
-
-    if (t.dataset.archiveCol) {
-      const col = findCollection(t.dataset.archiveCol);
+    const archiveColBtn = e.target.closest("[data-archive-col]");
+    if (archiveColBtn) {
+      e.stopPropagation();
+      const col = findCollection(archiveColBtn.dataset.archiveCol);
       if (!col) return;
       await withSave(() => {
         col.archived = !col.archived;
@@ -903,36 +1045,20 @@
       return;
     }
 
-    if (t.dataset.deleteCol) {
-      const col = findCollection(t.dataset.deleteCol);
-      if (!col) return;
-      openConfirmModal({
-        title: "Delete collection",
-        body: `Delete “${col.title}” and all of its products? This can’t be undone.`,
-        confirmLabel: "Delete collection",
-        onConfirm: async () => {
-          await withSave(() => {
-            state.collections = state.collections.filter((c) => c.id !== col.id);
-            reindex(state.collections);
-          }, `Delete collection ${col.title}`);
-        },
-      });
+    const addProductBtn = e.target.closest("[data-add-product]");
+    if (addProductBtn) {
+      e.stopPropagation();
+      openProductModal(addProductBtn.dataset.addProduct, null);
       return;
     }
 
-    if (t.dataset.addProduct) {
-      openProductModal(t.dataset.addProduct, null);
-      return;
-    }
-
-    if (t.dataset.editProduct) {
-      const product = findProduct(t.dataset.col, t.dataset.editProduct);
-      if (product) openProductModal(t.dataset.col, product);
-      return;
-    }
-
-    if (t.dataset.archiveProduct) {
-      const product = findProduct(t.dataset.col, t.dataset.archiveProduct);
+    const archiveProductBtn = e.target.closest("[data-archive-product]");
+    if (archiveProductBtn) {
+      e.stopPropagation();
+      const product = findProduct(
+        archiveProductBtn.dataset.col,
+        archiveProductBtn.dataset.archiveProduct
+      );
       if (!product) return;
       await withSave(() => {
         product.archived = !product.archived;
@@ -940,23 +1066,17 @@
       return;
     }
 
-    if (t.dataset.deleteProduct) {
-      const col = findCollection(t.dataset.col);
-      const product = findProduct(t.dataset.col, t.dataset.deleteProduct);
-      if (!col || !product) return;
-      openConfirmModal({
-        title: "Delete product",
-        body: `Delete “${product.title}”? This can’t be undone.`,
-        confirmLabel: "Delete product",
-        onConfirm: async () => {
-          await withSave(() => {
-            const latest = findCollection(col.id);
-            if (!latest) return;
-            latest.products = latest.products.filter((p) => p.id !== product.id);
-            reindex(latest.products);
-          }, `Delete product ${product.title}`);
-        },
-      });
+    const productRow = e.target.closest("[data-open-product]");
+    if (productRow) {
+      const product = findProduct(productRow.dataset.col, productRow.dataset.productId);
+      if (product) openProductModal(productRow.dataset.col, product);
+      return;
+    }
+
+    const collectionHead = e.target.closest("[data-open-collection]");
+    if (collectionHead) {
+      const col = findCollection(collectionHead.dataset.openCollection);
+      if (col) openCollectionModal(col);
     }
   });
 

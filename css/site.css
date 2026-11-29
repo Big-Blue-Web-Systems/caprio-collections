@@ -764,6 +764,7 @@ select {
   padding: 0.85rem 1rem;
   background: #f7faf8;
   border-bottom: 1px solid var(--line);
+  cursor: pointer;
 }
 
 .collection-admin__title-row {
@@ -792,6 +793,7 @@ select {
   transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
   touch-action: pan-y;
   background: white;
+  cursor: pointer;
 }
 
 .product-admin:first-of-type {
@@ -921,6 +923,28 @@ select {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.modal-danger {
+  margin-top: 1.5rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
+}
+
+.modal-danger__label {
+  margin: 0 0 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a2e22;
+}
+
+.confirm-body {
+  color: var(--ink-soft);
+  margin: 0 0 1.25rem;
+  white-space: pre-line;
+  line-height: 1.55;
 }
 
 /* Cropper modal extras */
