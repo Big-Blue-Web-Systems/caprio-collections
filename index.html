@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Caprio Collections</title>
+    <meta
+      name="description"
+      content="Curated affiliate collections from Caprio — browse products by collection."
+    />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="./">Caprio Collections</a>
+        <a class="nav-link" href="#collections">Browse</a>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="Caprio Collections">
+      <div class="hero__media" aria-hidden="true"></div>
+      <div class="hero__content">
+        <h1 class="hero__brand">Caprio Collections</h1>
+        <p class="hero__lede">
+          Handpicked products grouped into collections — open a set, explore the tiles, and shop through trusted affiliate links.
+        </p>
+        <a class="hero__cta" href="#collections">Browse collections</a>
+      </div>
+    </section>
+
+    <main class="collections wrap" id="collections">
+      <p class="section-kicker">Collections</p>
+      <h2 class="section-title">Explore by set</h2>
+      <div id="status" class="status-banner hidden" role="status"></div>
+      <div id="collection-list" aria-live="polite"></div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© Caprio Collections. Affiliate links may earn a commission.</p>
+      </div>
+    </footer>
+
+    <div class="modal" id="detail-modal" aria-hidden="true">
+      <div class="modal__backdrop" data-close-modal></div>
+      <div
+        class="modal__dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-title"
+      >
+        <button class="modal__close" type="button" data-close-modal aria-label="Close">
+          ×
+        </button>
+        <div class="detail">
+          <div class="detail__gallery">
+            <div class="detail__main">
+              <img id="detail-main-img" src="" alt="" />
+            </div>
+            <div class="detail__thumbs" id="detail-thumbs"></div>
+          </div>
+          <div class="detail__body">
+            <h2 class="detail__title" id="detail-title"></h2>
+            <p class="detail__desc" id="detail-desc"></p>
+            <a
+              class="btn btn-primary"
+              id="detail-affiliate"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              >Shop this pick</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/public.js"></script>
+  </body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin · Caprio Collections</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css"
+    />
+    <link rel="stylesheet" href="../css/site.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="../">Caprio Collections</a>
+        <a class="nav-link" href="../">View site</a>
+      </div>
+    </header>
+
+    <main class="admin-shell">
+      <div id="login-panel" class="admin-card">
+        <h1>Admin access</h1>
+        <p>
+          Enter the site passphrase to unlock the portal. Writes require a
+          fine-grained GitHub PAT with Contents access on this repo (kept in
+          session storage only).
+        </p>
+        <form id="login-form" class="form-grid">
+          <div class="form-row">
+            <label for="passphrase">Passphrase</label>
+            <input
+              id="passphrase"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Unlock</button>
+          </div>
+        </form>
+        <div id="login-status" class="status-banner hidden" style="margin-top: 1rem"></div>
+      </div>
+
+      <div id="admin-app" class="hidden">
+        <div class="admin-toolbar">
+          <div>
+            <h1 style="font-family: var(--font-display); margin: 0">
+              Collections admin
+            </h1>
+            <p style="margin: 0.25rem 0 0; color: var(--ink-soft)">
+              Manage collections and products. Saves commit to GitHub Pages.
+            </p>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary btn-sm" type="button" id="btn-reload">
+              Reload
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-logout">
+              Lock
+            </button>
+          </div>
+        </div>
+
+        <div id="token-panel" class="admin-card">
+          <h2>GitHub write token</h2>
+          <p>
+            Paste a fine-grained PAT for
+            <strong>Big-Blue-Web-Systems/caprio-collections</strong> with
+            <strong>Contents: Read and write</strong>. It never leaves this
+            browser session.
+          </p>
+          <form id="token-form" class="form-grid">
+            <div class="form-row">
+              <label for="gh-token">Personal access token</label>
+              <input
+                id="gh-token"
+                type="password"
+                autocomplete="off"
+                placeholder="github_pat_…"
+              />
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save token</button>
+              <button class="btn btn-ghost" type="button" id="btn-clear-token">
+                Clear token
+              </button>
+            </div>
+          </form>
+          <div id="token-status" class="status-banner hidden" style="margin-top: 1rem"></div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-toolbar">
+            <h2 style="margin: 0">Collections</h2>
+            <button class="btn btn-primary btn-sm" type="button" id="btn-add-collection">
+              New collection
+            </button>
+          </div>
+          <div id="app-status" class="status-banner hidden" style="margin-bottom: 1rem"></div>
+          <div id="collections-admin"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Product editor modal -->
+    <div class="modal" id="product-modal" aria-hidden="true">
+      <div class="modal__backdrop" data-close-product></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 640px">
+        <button class="modal__close" type="button" data-close-product aria-label="Close">
+          ×
+        </button>
+        <div style="padding: 1.5rem">
+          <h2 id="product-modal-title" style="font-family: var(--font-display)">
+            Product
+          </h2>
+          <form id="product-form" class="form-grid">
+            <input type="hidden" id="product-id" />
+            <input type="hidden" id="product-collection-id" />
+            <div class="form-row">
+              <label for="product-title">Title</label>
+              <input id="product-title" required />
+            </div>
+            <div class="form-row">
+              <label for="product-description">Description</label>
+              <textarea id="product-description" rows="4"></textarea>
+            </div>
+            <div class="form-row">
+              <label for="product-affiliate">Affiliate URL</label>
+              <input id="product-affiliate" type="url" placeholder="https://" />
+            </div>
+            <div class="form-row">
+              <label>Thumbnail</label>
+              <div style="display: flex; gap: 0.75rem; align-items: center">
+                <img
+                  id="product-thumb-preview"
+                  src=""
+                  alt=""
+                  style="width: 88px; height: 88px; object-fit: cover; border-radius: 8px; background: var(--mist)"
+                />
+                <button class="btn btn-secondary btn-sm" type="button" id="btn-crop-thumb">
+                  Upload &amp; crop thumbnail
+                </button>
+              </div>
+              <input type="hidden" id="product-thumbnail" />
+            </div>
+            <div class="form-row">
+              <label>Gallery images</label>
+              <div id="gallery-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem"></div>
+              <button class="btn btn-secondary btn-sm" type="button" id="btn-crop-gallery">
+                Add gallery photo
+              </button>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save product</button>
+              <button class="btn btn-ghost" type="button" data-close-product>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cropper modal -->
+    <div class="modal" id="crop-modal" aria-hidden="true">
+      <div class="modal__backdrop" data-close-crop></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 720px">
+        <button class="modal__close" type="button" data-close-crop aria-label="Close">
+          ×
+        </button>
+        <div style="padding: 1.25rem">
+          <h2 style="font-family: var(--font-display); margin-top: 0">
+            Crop image
+          </h2>
+          <div class="crop-stage">
+            <img id="crop-image" src="" alt="Crop source" />
+          </div>
+          <input type="file" id="crop-file" accept="image/*" class="hidden" />
+          <div class="form-actions" style="margin-top: 1rem">
+            <button class="btn btn-secondary" type="button" id="btn-pick-file">
+              Choose file
+            </button>
+            <button class="btn btn-primary" type="button" id="btn-apply-crop" disabled>
+              Apply crop
+            </button>
+            <button class="btn btn-ghost" type="button" data-close-crop>
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/store.js"></script>
+    <script src="../js/github-api.js"></script>
+    <script src="../js/admin.js"></script>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "collections": [
+    {
+      "id": "col_kitchen",
+      "title": "Kitchen Essentials",
+      "archived": false,
+      "order": 0,
+      "products": [
+        {
+          "id": "prd_cast_iron",
+          "title": "Seasoned Cast Iron Skillet",
+          "description": "A 12-inch pre-seasoned cast iron skillet that goes from stovetop to oven. Ideal for searing, baking, and everyday cooking with lasting heat retention.",
+          "affiliateUrl": "https://www.amazon.com/s?k=cast+iron+skillet",
+          "thumbnail": "assets/products/prd_cast_iron/thumb.svg",
+          "images": [
+            "assets/products/prd_cast_iron/thumb.svg",
+            "assets/products/prd_cast_iron/gallery-1.svg"
+          ],
+          "archived": false,
+          "order": 0
+        },
+        {
+          "id": "prd_knife_set",
+          "title": "Chef Knife Set",
+          "description": "A balanced three-piece knife set with a chef's knife, utility knife, and paring knife — sharp enough for daily prep without the specialty-store markup.",
+          "affiliateUrl": "https://www.amazon.com/s?k=chef+knife+set",
+          "thumbnail": "assets/products/prd_knife_set/thumb.svg",
+          "images": [
+            "assets/products/prd_knife_set/thumb.svg",
+            "assets/products/prd_knife_set/gallery-1.svg"
+          ],
+          "archived": false,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "col_home",
+      "title": "Home Comforts",
+      "archived": false,
+      "order": 1,
+      "products": [
+        {
+          "id": "prd_throw",
+          "title": "Soft Cotton Throw Blanket",
+          "description": "Breathable cotton throw in a muted sage weave. Soft enough for the couch, sturdy enough for weekend picnics.",
+          "affiliateUrl": "https://www.amazon.com/s?k=cotton+throw+blanket",
+          "thumbnail": "assets/products/prd_throw/thumb.svg",
+          "images": [
+            "assets/products/prd_throw/thumb.svg",
+            "assets/products/prd_throw/gallery-1.svg"
+          ],
+          "archived": false,
+          "order": 0
+        },
+        {
+          "id": "prd_candle",
+          "title": "Cedar & Fig Candle",
+          "description": "A clean-burning soy candle with cedar, fig, and a light citrus top note. Burns about 45 hours in a reusable glass vessel.",
+          "affiliateUrl": "https://www.amazon.com/s?k=soy+candle+cedar",
+          "thumbnail": "assets/products/prd_candle/thumb.svg",
+          "images": [
+            "assets/products/prd_candle/thumb.svg",
+            "assets/products/prd_candle/gallery-1.svg"
+          ],
+          "archived": false,
+          "order": 1
+        }
+      ]
+    }
+  ]
+}
