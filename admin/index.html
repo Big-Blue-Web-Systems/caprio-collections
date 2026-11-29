@@ -70,6 +70,19 @@
 
         <div class="admin-card">
           <div class="admin-toolbar">
+            <h2 style="margin: 0">Landing page copy</h2>
+            <span id="copy-status" class="chip">Autosave on</span>
+          </div>
+          <p style="margin-top: 0; color: var(--ink-soft)">
+            Edit any line of public landing text. Changes autosave and publish to
+            GitHub Pages.
+          </p>
+          <div id="copy-status-banner" class="status-banner hidden" style="margin-bottom: 1rem"></div>
+          <form id="copy-form" class="form-grid"></form>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-toolbar">
             <h2 style="margin: 0">Collections</h2>
             <button class="btn btn-primary btn-sm" type="button" id="btn-add-collection">
               New collection
@@ -172,6 +185,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
     <script src="../js/config.js"></script>
+    <script src="../js/copy.js"></script>
     <script src="../js/store.js"></script>
     <script src="../js/github-api.js"></script>
     <script src="../js/admin.js"></script>

@@ -9,6 +9,7 @@
     repo: "caprio-collections",
     branch: "main",
     dataPath: "data/collections.json",
+    copyPath: "data/site-copy.json",
     // SHA-256 of the admin username
     adminPassHash:
       "40d9ef3716011dc2d16ec14781cd11fcecaf95c7cb21b40da8b41732d022e92d",

@@ -15,9 +15,16 @@
   const cropFile = document.getElementById("crop-file");
 
   let state = { collections: [] };
+  let copyState = SiteCopy.normalize(null);
   let cropper = null;
   let cropMode = null; // 'thumb' | 'gallery'
   let galleryDraft = [];
+  let copySaveTimer = null;
+  let copySaveSeq = 0;
+
+  const copyForm = document.getElementById("copy-form");
+  const copyStatusChip = document.getElementById("copy-status");
+  const copyStatusBanner = document.getElementById("copy-status-banner");
 
   function setBanner(el, message, type) {
     if (!message) {
@@ -61,14 +68,77 @@
 
   async function loadData() {
     try {
-      state = await Store.loadStore();
+      const [store, copy] = await Promise.all([
+        Store.loadStore(),
+        SiteCopy.loadCopy(),
+      ]);
+      state = store;
+      copyState = copy;
+      renderCopyForm();
       renderCollections();
       setBanner(appStatus, "", "");
+      setBanner(copyStatusBanner, "", "");
     } catch (err) {
       console.error(err);
       setBanner(appStatus, err.message, "error");
     }
   }
+
+  function renderCopyForm() {
+    copyForm.innerHTML = SiteCopy.FIELD_META.map(({ key, label, type }) => {
+      const value = escapeHtml(copyState[key] || "");
+      if (type === "textarea") {
+        return `
+          <div class="form-row">
+            <label for="copy-${key}">${escapeHtml(label)}</label>
+            <textarea id="copy-${key}" data-copy-key="${key}" rows="3">${value}</textarea>
+          </div>`;
+      }
+      return `
+        <div class="form-row">
+          <label for="copy-${key}">${escapeHtml(label)}</label>
+          <input id="copy-${key}" data-copy-key="${key}" type="text" value="${value}" />
+        </div>`;
+    }).join("");
+  }
+
+  function scheduleCopySave() {
+    copyStatusChip.textContent = "Saving…";
+    clearTimeout(copySaveTimer);
+    copySaveTimer = setTimeout(() => {
+      saveCopy().catch((err) => {
+        console.error(err);
+        copyStatusChip.textContent = "Save failed";
+        setBanner(copyStatusBanner, err.message, "error");
+      });
+    }, 850);
+  }
+
+  async function saveCopy() {
+    requireToken();
+    const seq = ++copySaveSeq;
+    setBanner(copyStatusBanner, "Publishing landing copy…", "");
+    await GitHub.saveJson(
+      SITE.copyPath,
+      copyState,
+      "Update landing page copy"
+    );
+    if (seq !== copySaveSeq) return;
+    copyStatusChip.textContent = "Saved";
+    setBanner(
+      copyStatusBanner,
+      "Published. GitHub Pages may take a minute to update.",
+      "ok"
+    );
+  }
+
+  copyForm.addEventListener("input", (e) => {
+    const field = e.target.closest("[data-copy-key]");
+    if (!field) return;
+    const key = field.dataset.copyKey;
+    copyState[key] = field.value;
+    scheduleCopySave();
+  });
 
   const DRAG_HANDLE_SVG = `
     <svg class="drag-handle__icon" viewBox="0 0 20 20" aria-hidden="true">

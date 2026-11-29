@@ -29,10 +29,15 @@
     const unique = [...new Set(gallery)];
     const photos = unique.length ? unique : [""];
 
+    const copy = window.__SITE_COPY__ || SiteCopy.DEFAULT_COPY;
     titleEl.textContent = product.title;
-    descEl.textContent = product.description || "No description yet.";
+    descEl.textContent =
+      product.description || copy.detailNoDescription || "No description yet.";
     affiliateEl.href = product.affiliateUrl || "#";
     affiliateEl.style.display = product.affiliateUrl ? "" : "none";
+    if (copy.detailAffiliateCta) {
+      affiliateEl.textContent = copy.detailAffiliateCta;
+    }
 
     let active = 0;
     function renderGallery() {
@@ -168,8 +173,11 @@
     }
   });
 
-  Store.loadStore()
-    .then(render)
+  Promise.all([SiteCopy.loadCopy(), Store.loadStore()])
+    .then(([copy, data]) => {
+      SiteCopy.applyCopy(copy);
+      render(data);
+    })
     .catch((err) => {
       console.error(err);
       showStatus(

@@ -13,32 +13,36 @@
   <body>
     <header class="site-header">
       <div class="site-header__inner">
-        <a class="brand" href="./">Caprio Collections</a>
-        <a class="nav-link" href="#collections">Browse</a>
+        <a class="brand" href="./" data-copy="navBrand">Caprio Collections</a>
+        <a class="nav-link" href="#collections" data-copy="navBrowse">Browse</a>
       </div>
     </header>
 
     <section class="hero" aria-label="Caprio Collections">
       <div class="hero__media" aria-hidden="true"></div>
       <div class="hero__content">
-        <h1 class="hero__brand">Caprio Collections</h1>
-        <p class="hero__lede">
+        <h1 class="hero__brand" data-copy="heroBrand">Caprio Collections</h1>
+        <p class="hero__lede" data-copy="heroLede">
           Handpicked products grouped into collections — open a set, explore the tiles, and shop through trusted affiliate links.
         </p>
-        <a class="hero__cta" href="#collections">Browse collections</a>
+        <a class="hero__cta" href="#collections" data-copy="heroCta"
+          >Browse collections</a
+        >
       </div>
     </section>
 
     <main class="collections wrap" id="collections">
-      <p class="section-kicker">Collections</p>
-      <h2 class="section-title">Explore by set</h2>
+      <p class="section-kicker" data-copy="sectionKicker">Collections</p>
+      <h2 class="section-title" data-copy="sectionTitle">Explore by set</h2>
       <div id="status" class="status-banner hidden" role="status"></div>
       <div id="collection-list" aria-live="polite"></div>
     </main>
 
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
-        <p>© Caprio Collections. Affiliate links may earn a commission.</p>
+        <p data-copy="footerText">
+          © Caprio Collections. Affiliate links may earn a commission.
+        </p>
         <a class="footer-lock" href="admin/" aria-label="Staff access" title="">
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="5" y="11" width="14" height="10" rx="2"></rect>
@@ -75,6 +79,7 @@
               href="#"
               target="_blank"
               rel="noopener noreferrer sponsored"
+              data-copy="detailAffiliateCta"
               >Shop this pick</a
             >
           </div>
@@ -83,6 +88,7 @@
     </div>
 
     <script src="js/config.js"></script>
+    <script src="js/copy.js"></script>
     <script src="js/store.js"></script>
     <script src="js/public.js"></script>
   </body>
