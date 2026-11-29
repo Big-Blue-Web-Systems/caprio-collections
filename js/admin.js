@@ -19,7 +19,6 @@
   let cropper = null;
   let cropMode = null; // 'thumb' | 'gallery'
   let galleryDraft = [];
-  let copySaveTimer = null;
   let copySaveSeq = 0;
   let copySaveChain = Promise.resolve();
   let copySaveQueued = false;
@@ -190,10 +189,7 @@
 
   function scheduleCopySave() {
     copyStatusChip.textContent = "Saving…";
-    clearTimeout(copySaveTimer);
-    copySaveTimer = setTimeout(() => {
-      enqueueCopySave();
-    }, 850);
+    enqueueCopySave();
   }
 
   function enqueueCopySave() {
@@ -261,6 +257,19 @@
   landingPreview.addEventListener("input", (e) => {
     const field = e.target.closest("[data-copy][contenteditable='true']");
     if (!field) return;
+    const key = field.getAttribute("data-copy");
+    copyState[key] = field.textContent || "";
+    copyStatusChip.textContent = "Unsaved";
+  });
+
+  landingPreview.addEventListener("focusout", (e) => {
+    const field = e.target.closest("[data-copy][contenteditable='true']");
+    if (!field) return;
+    // Still inside another editable in the preview? don't save yet
+    const next = e.relatedTarget;
+    if (next && landingPreview.contains(next) && next.closest("[data-copy][contenteditable='true']")) {
+      return;
+    }
     const key = field.getAttribute("data-copy");
     copyState[key] = field.textContent || "";
     scheduleCopySave();
