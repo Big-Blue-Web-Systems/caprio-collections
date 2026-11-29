@@ -16,6 +16,40 @@
   const cropModal = document.getElementById("crop-modal");
   const cropImage = document.getElementById("crop-image");
   const cropFile = document.getElementById("crop-file");
+  const cropStage = document.getElementById("crop-stage");
+  const cropPreviewFrame = document.getElementById("crop-preview-frame");
+  const cropPreviewCanvas = document.getElementById("crop-preview-canvas");
+  const cropZoomRange = document.getElementById("crop-zoom-range");
+  const cropStatus = document.getElementById("crop-status");
+  const cropModalTitle = document.getElementById("crop-modal-title");
+  const cropModalHint = document.getElementById("crop-modal-hint");
+
+  const CROP_PRESETS = {
+    thumb: {
+      title: "Frame product thumbnail",
+      hint: "Drag to reposition. Zoom to decide what stays in the square. The bright area and the preview are the final cut.",
+      aspectRatio: 1,
+      outW: 1000,
+      outH: 1000,
+      wide: false,
+    },
+    gallery: {
+      title: "Frame gallery photo",
+      hint: "Drag to reposition. Zoom to decide what stays in the square. The bright area and the preview are the final cut.",
+      aspectRatio: 1,
+      outW: 1000,
+      outH: 1000,
+      wide: false,
+    },
+    hero: {
+      title: "Frame hero image",
+      hint: "Drag to reposition. Zoom to decide what fills the hero. The bright area and the preview are the final cut.",
+      aspectRatio: 16 / 9,
+      outW: 1920,
+      outH: 1080,
+      wide: true,
+    },
+  };
 
   let confirmAction = null;
   let confirmAltAction = null;
@@ -23,7 +57,11 @@
   let state = { collections: [] };
   let copyState = SiteCopy.normalize(null);
   let cropper = null;
-  let cropMode = null; // 'thumb' | 'gallery'
+  let cropMode = null; // 'thumb' | 'gallery' | 'hero'
+  let cropObjectUrl = null;
+  let zoomMin = 0.1;
+  let zoomMax = 3;
+  let zoomSyncing = false;
   let galleryDraft = [];
   let copySaveSeq = 0;
   let copySaveChain = Promise.resolve();
@@ -134,9 +172,14 @@
         </div>
       </header>
 
-      <section class="hero" aria-label="Hero">
-        <div class="hero__media" aria-hidden="true"></div>
+      <section class="hero${copyState.heroImage ? " has-custom-hero" : ""}" aria-label="Hero">
+        <div class="hero__media" data-hero-media aria-hidden="true"></div>
         <div class="hero__glow" aria-hidden="true"></div>
+        <div class="landing-preview__hero-tools">
+          <button type="button" class="btn btn-secondary btn-sm" data-change-hero>
+            Change hero image
+          </button>
+        </div>
         <div class="hero__content">
           ${editable("heroBrand", "h1", "hero__brand")}
           ${editable("heroLede", "p", "hero__lede")}
@@ -185,6 +228,9 @@
         </div>
       </div>
     `;
+
+    const heroMedia = landingPreview.querySelector("[data-hero-media]");
+    if (heroMedia) SiteCopy.applyHeroMedia(heroMedia, copyState.heroImage || "");
   }
 
   function scheduleCopySave() {
@@ -233,6 +279,12 @@
   }
 
   landingPreview.addEventListener("click", (e) => {
+    const heroBtn = e.target.closest("[data-change-hero]");
+    if (heroBtn) {
+      e.preventDefault();
+      openCropper("hero");
+      return;
+    }
     const link = e.target.closest("a");
     if (link) e.preventDefault();
     const toggle = e.target.closest(".collection__toggle");
@@ -767,11 +819,42 @@
       .join("");
   }
 
+  function cropPreset() {
+    return CROP_PRESETS[cropMode] || CROP_PRESETS.thumb;
+  }
+
+  function clearCropPreview() {
+    if (!cropPreviewCanvas) return;
+    const ctx = cropPreviewCanvas.getContext("2d");
+    ctx.clearRect(0, 0, cropPreviewCanvas.width, cropPreviewCanvas.height);
+    ctx.fillStyle = "#1a2621";
+    ctx.fillRect(0, 0, cropPreviewCanvas.width, cropPreviewCanvas.height);
+  }
+
+  function setCropZoomEnabled(on) {
+    cropZoomRange.disabled = !on;
+    document.getElementById("btn-zoom-in").disabled = !on;
+    document.getElementById("btn-zoom-out").disabled = !on;
+    if (!on) cropZoomRange.value = "0";
+  }
+
   function openCropper(mode) {
     cropMode = mode;
+    const preset = cropPreset();
     destroyCropper();
     cropImage.removeAttribute("src");
+    cropStage.classList.remove("has-image");
+    cropPreviewFrame.classList.toggle("is-wide", preset.wide);
+    cropModalTitle.textContent = preset.title;
+    cropModalHint.textContent = preset.hint;
+    const previewW = preset.wide ? 400 : 320;
+    const previewH = Math.round(previewW / preset.aspectRatio);
+    cropPreviewCanvas.width = previewW;
+    cropPreviewCanvas.height = previewH;
+    clearCropPreview();
+    setCropZoomEnabled(false);
     document.getElementById("btn-apply-crop").disabled = true;
+    setBanner(cropStatus, "", "");
     cropModal.classList.add("is-open");
     cropModal.setAttribute("aria-hidden", "false");
     cropFile.value = "";
@@ -783,73 +866,198 @@
       cropper.destroy();
       cropper = null;
     }
+    cropImage.onload = null;
+    cropImage.onerror = null;
+    cropImage.removeAttribute("src");
+    if (cropObjectUrl) {
+      URL.revokeObjectURL(cropObjectUrl);
+      cropObjectUrl = null;
+    }
   }
 
   function closeCropper() {
     destroyCropper();
+    cropStage.classList.remove("has-image");
+    setCropZoomEnabled(false);
+    clearCropPreview();
+    setBanner(cropStatus, "", "");
+    const applyBtn = document.getElementById("btn-apply-crop");
+    applyBtn.disabled = true;
+    applyBtn.textContent = "Apply & save";
     cropModal.classList.remove("is-open");
     cropModal.setAttribute("aria-hidden", "true");
     cropMode = null;
   }
 
+  function syncZoomSlider() {
+    if (!cropper || zoomSyncing) return;
+    const imageData = cropper.getImageData();
+    if (!imageData.naturalWidth) return;
+    const current = imageData.width / imageData.naturalWidth;
+    const span = Math.max(zoomMax - zoomMin, 0.0001);
+    const pct = ((current - zoomMin) / span) * 100;
+    zoomSyncing = true;
+    cropZoomRange.value = String(Math.max(0, Math.min(100, pct)));
+    zoomSyncing = false;
+  }
+
+  function updateLivePreview() {
+    if (!cropper || !cropMode) return;
+    const preset = cropPreset();
+    const w = cropPreviewCanvas.width;
+    const h = cropPreviewCanvas.height || Math.round(w / preset.aspectRatio);
+    let canvas;
+    try {
+      canvas = cropper.getCroppedCanvas({
+        width: w,
+        height: h,
+        imageSmoothingQuality: "medium",
+      });
+    } catch (_) {
+      return;
+    }
+    if (!canvas) return;
+    const ctx = cropPreviewCanvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(canvas, 0, 0, w, h);
+  }
+
   function loadCropFile(file) {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
+    if (!file || !cropMode) return;
+    if (!file.type.startsWith("image/")) {
+      setBanner(cropStatus, "Please choose an image file.", "error");
+      return;
+    }
+
+    const preset = cropPreset();
     destroyCropper();
+    cropObjectUrl = URL.createObjectURL(file);
+    cropStage.classList.add("has-image");
+    setBanner(cropStatus, "", "");
+
     cropImage.onload = () => {
       cropper = new Cropper(cropImage, {
-        aspectRatio: 1,
+        aspectRatio: preset.aspectRatio,
         viewMode: 1,
+        dragMode: "move",
         autoCropArea: 1,
+        restore: false,
+        guides: true,
+        center: false,
+        highlight: true,
         background: false,
+        modal: true,
+        cropBoxMovable: false,
+        cropBoxResizable: false,
+        toggleDragModeOnDblclick: false,
+        responsive: true,
+        ready() {
+          const imageData = cropper.getImageData();
+          zoomMin = imageData.width / imageData.naturalWidth;
+          zoomMax = Math.max(zoomMin * 4, zoomMin + 0.35);
+          setCropZoomEnabled(true);
+          syncZoomSlider();
+          updateLivePreview();
+          document.getElementById("btn-apply-crop").disabled = false;
+        },
+        crop() {
+          updateLivePreview();
+        },
+        zoom() {
+          syncZoomSlider();
+          updateLivePreview();
+        },
       });
-      document.getElementById("btn-apply-crop").disabled = false;
-      URL.revokeObjectURL(url);
     };
-    cropImage.src = url;
+    cropImage.onerror = () => {
+      setBanner(cropStatus, "Could not load that image.", "error");
+      cropStage.classList.remove("has-image");
+      setCropZoomEnabled(false);
+    };
+    cropImage.src = cropObjectUrl;
+  }
+
+  function zoomByStep(dir) {
+    if (!cropper) return;
+    cropper.zoom(dir * 0.08);
+  }
+
+  function zoomFromSlider() {
+    if (!cropper || zoomSyncing) return;
+    const pct = Number(cropZoomRange.value) / 100;
+    const target = zoomMin + pct * (zoomMax - zoomMin);
+    zoomSyncing = true;
+    cropper.zoomTo(target);
+    zoomSyncing = false;
+    updateLivePreview();
   }
 
   async function applyCrop() {
     if (!cropper || !cropMode) return;
     requireToken();
+    const preset = cropPreset();
+    const applyBtn = document.getElementById("btn-apply-crop");
+    applyBtn.disabled = true;
+    applyBtn.textContent = "Saving…";
+    setBanner(cropStatus, "Uploading cropped image…", "");
 
-    const canvas = cropper.getCroppedCanvas({
-      width: 1000,
-      height: 1000,
-      imageSmoothingQuality: "high",
-    });
+    try {
+      const canvas = cropper.getCroppedCanvas({
+        width: preset.outW,
+        height: preset.outH,
+        imageSmoothingQuality: "high",
+      });
+      if (!canvas) throw new Error("Could not create cropped image");
 
-    const blob = await new Promise((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.88)
-    );
-    if (!blob) throw new Error("Could not create cropped image");
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.9)
+      );
+      if (!blob) throw new Error("Could not create cropped image");
 
-    const productId =
-      document.getElementById("product-id").value || uid("prd");
-    if (!document.getElementById("product-id").value) {
-      document.getElementById("product-id").value = productId;
+      if (cropMode === "hero") {
+        const filename = `hero-${Date.now()}.jpg`;
+        const path = `assets/brand/${filename}`;
+        await GitHub.uploadBlob(path, blob, `Upload hero ${filename}`);
+        copyState.heroImage = path;
+        await saveCopy();
+        renderLandingPreview();
+        setBanner(appStatus, "Hero image updated.", "ok");
+        setBanner(cropStatus, "Hero image saved.", "ok");
+        closeCropper();
+        return;
+      }
+
+      const productId =
+        document.getElementById("product-id").value || uid("prd");
+      if (!document.getElementById("product-id").value) {
+        document.getElementById("product-id").value = productId;
+      }
+
+      const filename =
+        cropMode === "thumb"
+          ? `thumb-${Date.now()}.jpg`
+          : `gallery-${Date.now()}.jpg`;
+      const path = `assets/products/${productId}/${filename}`;
+
+      setBanner(appStatus, "Uploading image…", "");
+      await GitHub.uploadBlob(path, blob, `Upload ${filename}`);
+
+      if (cropMode === "thumb") {
+        document.getElementById("product-thumbnail").value = path;
+        document.getElementById("product-thumb-preview").src = assetUrl(path);
+      } else {
+        galleryDraft.push(path);
+        renderGalleryDraft();
+      }
+
+      setBanner(productModalStatus(), "Image uploaded.", "ok");
+      setBanner(appStatus, "Image uploaded.", "ok");
+      closeCropper();
+    } catch (err) {
+      applyBtn.disabled = false;
+      applyBtn.textContent = "Apply & save";
+      throw err;
     }
-
-    const filename =
-      cropMode === "thumb"
-        ? `thumb-${Date.now()}.jpg`
-        : `gallery-${Date.now()}.jpg`;
-    const path = `assets/products/${productId}/${filename}`;
-
-    setBanner(appStatus, "Uploading image…", "");
-    await GitHub.uploadBlob(path, blob, `Upload ${filename}`);
-
-    if (cropMode === "thumb") {
-      document.getElementById("product-thumbnail").value = path;
-      document.getElementById("product-thumb-preview").src = assetUrl(path);
-    } else {
-      galleryDraft.push(path);
-      renderGalleryDraft();
-    }
-
-    setBanner(productModalStatus(), "Image uploaded.", "ok");
-    setBanner(appStatus, "Image uploaded.", "ok");
-    closeCropper();
   }
 
   function escapeHtml(str) {
@@ -1145,6 +1353,9 @@
   document
     .getElementById("btn-pick-file")
     .addEventListener("click", () => cropFile.click());
+  document.getElementById("btn-zoom-in").addEventListener("click", () => zoomByStep(1));
+  document.getElementById("btn-zoom-out").addEventListener("click", () => zoomByStep(-1));
+  cropZoomRange.addEventListener("input", zoomFromSlider);
   cropFile.addEventListener("change", () => {
     if (cropFile.files?.[0]) loadCropFile(cropFile.files[0]);
   });
@@ -1152,7 +1363,8 @@
     applyCrop().catch((err) => {
       console.error(err);
       const nice = friendlyError(err);
-      setBanner(productModalStatus(), nice, "error");
+      setBanner(cropStatus, nice, "error");
+      if (cropMode !== "hero") setBanner(productModalStatus(), nice, "error");
       setBanner(appStatus, nice, "error");
     });
   });

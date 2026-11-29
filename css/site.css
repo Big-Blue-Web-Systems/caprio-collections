@@ -129,6 +129,10 @@ select {
   z-index: 0;
 }
 
+.hero.has-custom-hero .hero__glow {
+  display: none;
+}
+
 .hero__content {
   position: relative;
   z-index: 1;
@@ -1032,9 +1036,28 @@ mark.search-hit {
 }
 
 /* Cropper modal extras */
+.crop-dialog {
+  max-width: min(1100px, 96vw) !important;
+}
+
+.crop-modal__body {
+  padding: 1.25rem 1.25rem 1.4rem;
+}
+
+.crop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.75fr);
+  gap: 1rem;
+  align-items: start;
+}
+
 .crop-stage {
-  max-height: 60vh;
-  background: #111;
+  position: relative;
+  min-height: 420px;
+  max-height: 65vh;
+  background: #151b18;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .crop-stage img {
@@ -1042,9 +1065,101 @@ mark.search-hit {
   max-width: 100%;
 }
 
+.crop-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.72);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.crop-stage.has-image .crop-empty {
+  display: none;
+}
+
+.crop-side {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.crop-preview-frame {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1a2621;
+  border: 1px solid var(--line);
+}
+
+.crop-preview-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.crop-preview-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.crop-zoom label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.crop-zoom__controls {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.crop-zoom__controls input[type="range"] {
+  width: 100%;
+}
+
+.crop-side__actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.crop-side__actions .btn {
+  width: 100%;
+}
+
 .cropper-view-box,
 .cropper-face {
   border-radius: 4px;
+}
+
+.cropper-modal {
+  background-color: rgba(18, 26, 23, 0.72);
+}
+
+.landing-preview__hero-tools {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+}
+
+.landing-preview .hero {
+  position: relative;
+}
+
+@media (max-width: 860px) {
+  .crop-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .crop-stage {
+    min-height: 320px;
+  }
 }
 
 @keyframes riseIn {

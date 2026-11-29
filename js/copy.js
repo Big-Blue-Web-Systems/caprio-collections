@@ -15,6 +15,7 @@
     footerText: "© Caprio Collections. Affiliate links may earn a commission.",
     tileAffiliateCta: "Buy Now",
     searchPlaceholder: "Search collections & products",
+    heroImage: "",
     detailAffiliateCta: "Shop this pick",
     detailNoDescription: "No description yet.",
   };
@@ -46,6 +47,7 @@
       FIELD_META.forEach(({ key }) => {
         if (typeof raw[key] === "string") next[key] = raw[key];
       });
+      if (typeof raw.heroImage === "string") next.heroImage = raw.heroImage;
     }
     return next;
   }
@@ -84,7 +86,25 @@
       hero.setAttribute("aria-label", copy.heroBrand);
     }
 
+    document.querySelectorAll("[data-hero-media]").forEach((el) => {
+      applyHeroMedia(el, copy.heroImage);
+    });
+    if (hero) {
+      hero.classList.toggle("has-custom-hero", Boolean(copy.heroImage));
+    }
+
     global.__SITE_COPY__ = copy;
+  }
+
+  function applyHeroMedia(el, heroImage) {
+    const overlay =
+      "linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%)";
+    const fallback = `${SITE.base}/assets/brand/hero-bg.svg?v=3`;
+    const imageUrl = heroImage ? assetUrl(heroImage) : fallback;
+    el.style.backgroundImage = `${overlay}, url("${imageUrl}")`;
+    el.style.backgroundPosition = "center center";
+    el.style.backgroundSize = "cover";
+    el.style.backgroundRepeat = "no-repeat";
   }
 
   global.SiteCopy = {
@@ -93,5 +113,6 @@
     normalize,
     loadCopy,
     applyCopy,
+    applyHeroMedia,
   };
 })(window);

@@ -238,29 +238,52 @@
     <!-- Cropper modal -->
     <div class="modal" id="crop-modal" aria-hidden="true">
       <div class="modal__backdrop" data-close-crop></div>
-      <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 720px">
+      <div class="modal__dialog crop-dialog" role="dialog" aria-modal="true">
         <button class="modal__close" type="button" data-close-crop aria-label="Close">
           ×
         </button>
-        <div style="padding: 1.25rem">
-          <h2 style="font-family: var(--font-display); margin-top: 0">
-            Crop image
+        <div class="crop-modal__body">
+          <h2 id="crop-modal-title" style="font-family: var(--font-display); margin-top: 0">
+            Position your image
           </h2>
-          <div class="crop-stage">
-            <img id="crop-image" src="" alt="Crop source" />
+          <p class="modal-hint" id="crop-modal-hint">
+            Drag to reposition. Use zoom to frame what stays in the final cut. The bright area is what will be saved.
+          </p>
+          <div id="crop-status" class="status-banner hidden" role="status"></div>
+          <div class="crop-layout">
+            <div class="crop-stage" id="crop-stage">
+              <img id="crop-image" src="" alt="Crop source" />
+              <div class="crop-empty" id="crop-empty">
+                Choose a photo to begin framing.
+              </div>
+            </div>
+            <aside class="crop-side">
+              <p class="landing-preview__seo-label">Final cut preview</p>
+              <div class="crop-preview-frame" id="crop-preview-frame">
+                <canvas id="crop-preview-canvas" width="320" height="320"></canvas>
+              </div>
+              <div class="crop-zoom">
+                <label for="crop-zoom-range">Zoom</label>
+                <div class="crop-zoom__controls">
+                  <button class="btn btn-ghost btn-sm" type="button" id="btn-zoom-out" aria-label="Zoom out">−</button>
+                  <input id="crop-zoom-range" type="range" min="0" max="100" value="0" disabled />
+                  <button class="btn btn-ghost btn-sm" type="button" id="btn-zoom-in" aria-label="Zoom in">+</button>
+                </div>
+              </div>
+              <div class="form-actions crop-side__actions">
+                <button class="btn btn-secondary" type="button" id="btn-pick-file">
+                  Choose photo
+                </button>
+                <button class="btn btn-primary" type="button" id="btn-apply-crop" disabled>
+                  Apply &amp; save
+                </button>
+                <button class="btn btn-ghost" type="button" data-close-crop>
+                  Cancel
+                </button>
+              </div>
+            </aside>
           </div>
           <input type="file" id="crop-file" accept="image/*" class="hidden" />
-          <div class="form-actions" style="margin-top: 1rem">
-            <button class="btn btn-secondary" type="button" id="btn-pick-file">
-              Choose file
-            </button>
-            <button class="btn btn-primary" type="button" id="btn-apply-crop" disabled>
-              Apply crop
-            </button>
-            <button class="btn btn-ghost" type="button" data-close-crop>
-              Cancel
-            </button>
-          </div>
         </div>
       </div>
     </div>
