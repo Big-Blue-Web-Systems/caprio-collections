@@ -317,7 +317,7 @@
         const productRows = products
           .map(
             (p) => `
-            <div class="product-admin" data-product-id="${p.id}" data-sortable-item>
+            <div class="product-admin${p.archived ? " is-hidden-item" : ""}" data-product-id="${p.id}" data-sortable-item>
               <button type="button" class="drag-handle" aria-label="Drag to reorder product" title="Drag to reorder" data-drag-handle>
                 ${DRAG_HANDLE_SVG}
               </button>
@@ -326,11 +326,11 @@
               </div>
               <div class="product-admin__meta">
                 <strong>${escapeHtml(p.title)}</strong>
-                <span>${p.archived ? "Archived · " : ""}${escapeHtml(p.affiliateUrl || "No affiliate link")}</span>
+                <span>${p.archived ? "Hidden · " : ""}${escapeHtml(p.affiliateUrl || "No affiliate link")}</span>
               </div>
               <div class="product-admin__actions">
                 <button class="btn btn-secondary btn-sm" type="button" data-edit-product="${p.id}" data-col="${col.id}">Edit</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-archive-product="${p.id}" data-col="${col.id}">${p.archived ? "Unarchive" : "Archive"}</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-archive-product="${p.id}" data-col="${col.id}">${p.archived ? "Unhide" : "Hide"}</button>
                 <button class="btn btn-danger btn-sm" type="button" data-delete-product="${p.id}" data-col="${col.id}">Delete</button>
               </div>
             </div>`
@@ -338,17 +338,17 @@
           .join("");
 
         return `
-          <section class="collection-admin" data-collection-id="${col.id}" data-sortable-item>
+          <section class="collection-admin${col.archived ? " is-hidden-item" : ""}" data-collection-id="${col.id}" data-sortable-item>
             <div class="collection-admin__head">
               <div class="collection-admin__title-row">
                 <button type="button" class="drag-handle" aria-label="Drag to reorder collection" title="Drag to reorder" data-drag-handle>
                   ${DRAG_HANDLE_SVG}
                 </button>
-                <h3>${escapeHtml(col.title)} ${col.archived ? '<span class="chip archived">Archived</span>' : ""}</h3>
+                <h3>${escapeHtml(col.title)} ${col.archived ? '<span class="chip archived">Hidden</span>' : ""}</h3>
               </div>
               <div class="form-actions">
                 <button class="btn btn-secondary btn-sm" type="button" data-rename-col="${col.id}">Rename</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-archive-col="${col.id}">${col.archived ? "Unarchive" : "Archive"}</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-archive-col="${col.id}">${col.archived ? "Unhide" : "Hide"}</button>
                 <button class="btn btn-primary btn-sm" type="button" data-add-product="${col.id}">Add product</button>
                 <button class="btn btn-danger btn-sm" type="button" data-delete-col="${col.id}">Delete</button>
               </div>
@@ -896,7 +896,7 @@
       if (!col) return;
       await withSave(() => {
         col.archived = !col.archived;
-      }, `${col.archived ? "Archive" : "Unarchive"} collection ${col.title}`);
+      }, `${col.archived ? "Hide" : "Unhide"} collection ${col.title}`);
       return;
     }
 
@@ -933,7 +933,7 @@
       if (!product) return;
       await withSave(() => {
         product.archived = !product.archived;
-      }, `${product.archived ? "Archive" : "Unarchive"} product ${product.title}`);
+      }, `${product.archived ? "Hide" : "Unhide"} product ${product.title}`);
       return;
     }
 

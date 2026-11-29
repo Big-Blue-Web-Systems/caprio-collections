@@ -737,8 +737,12 @@ select {
 }
 
 .chip.archived {
-  background: #f3d9d4;
-  color: #7a2e22;
+  background: #e8eee9;
+  color: var(--ink-soft);
+}
+
+.is-hidden-item {
+  opacity: 0.62;
 }
 
 .collection-admin {
