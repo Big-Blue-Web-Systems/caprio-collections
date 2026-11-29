@@ -11,10 +11,7 @@ Static affiliate collections site hosted on GitHub Pages. No database — produc
 
 ## Admin access
 
-1. Open `/admin/`
-2. **Username:** `[redacted]`
-3. **Password:** a fine-grained GitHub PAT limited to this repo with **Contents: Read and write**
-4. Credentials stay in `sessionStorage` for that browser tab only
+Sign in at `/admin/` with the shared username and a fine-grained GitHub PAT for this repo (**Contents: Read and write**). Session credentials stay in `sessionStorage` for that browser tab only.
 
 After saving, GitHub Pages usually refreshes within a minute or two.
 
