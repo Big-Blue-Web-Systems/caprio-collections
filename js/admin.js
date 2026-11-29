@@ -33,6 +33,7 @@
   const copyStatusBanner = document.getElementById("copy-status-banner");
 
   function setBanner(el, message, type) {
+    if (!el) return;
     if (!message) {
       el.classList.add("hidden");
       el.textContent = "";
@@ -42,6 +43,20 @@
     el.className = `status-banner ${type || ""}`;
     el.classList.remove("hidden");
   }
+
+  function friendlyError(err) {
+    const msg = String(err?.message || err || "Something went wrong.");
+    if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
+      return "Couldn’t reach GitHub to save. Check your connection and try again.";
+    }
+    if (/GitHub API:\s*/i.test(msg)) {
+      return msg.replace(/^GitHub API:\s*/i, "GitHub: ");
+    }
+    return msg;
+  }
+
+  const productModalStatus = () =>
+    document.getElementById("product-modal-status");
 
   function requireToken() {
     if (!GitHub.getToken()) {
@@ -105,7 +120,7 @@
             <article class="product-card">
               <h3 class="product-card__title">${escapeHtml(p.title)}</h3>
               <div class="product-card__thumb">
-                <img src="${assetUrl(p.thumbnail)}" alt="" />
+                <img src="${productThumbSrc(p.thumbnail)}" alt="" />
               </div>
               <span class="product-card__link">View affiliate link →</span>
             </article>`
@@ -307,7 +322,7 @@
                 ${DRAG_HANDLE_SVG}
               </button>
               <div class="product-admin__thumb">
-                <img src="${assetUrl(p.thumbnail)}" alt="" />
+                <img src="${productThumbSrc(p.thumbnail)}" alt="" />
               </div>
               <div class="product-admin__meta">
                 <strong>${escapeHtml(p.title)}</strong>
@@ -562,7 +577,7 @@
     });
   }
 
-  async function withSave(action, message) {
+  async function withSave(action, message, { errorBanner } = {}) {
     const snapshot = JSON.parse(JSON.stringify(state));
     try {
       await action();
@@ -573,11 +588,19 @@
     } catch (err) {
       console.error(err);
       state = Store.normalize(snapshot);
-      setBanner(appStatus, err.message, "error");
+      const nice = friendlyError(err);
+      setBanner(errorBanner || appStatus, nice, "error");
+      if (errorBanner && errorBanner !== appStatus) {
+        setBanner(appStatus, "", "");
+      }
       renderCollections();
       renderLandingPreview();
       return false;
     }
+  }
+
+  function productThumbSrc(path) {
+    return path ? assetUrl(path) : assetUrl("assets/brand/placeholder.svg");
   }
 
   function normalizeAffiliateUrl(value) {
@@ -639,19 +662,21 @@
       product?.affiliateUrl || "";
     document.getElementById("product-thumbnail").value =
       product?.thumbnail || "";
-    document.getElementById("product-thumb-preview").src = product?.thumbnail
-      ? assetUrl(product.thumbnail)
-      : "";
+    document.getElementById("product-thumb-preview").src = productThumbSrc(
+      product?.thumbnail || ""
+    );
     galleryDraft = [...(product?.images || [])];
     renderGalleryDraft();
     document.getElementById("product-modal-title").textContent = product
       ? "Edit product"
       : "New product";
+    setBanner(productModalStatus(), "", "");
     openModal(productModal);
     setTimeout(() => document.getElementById("product-title").focus(), 50);
   }
 
   function closeProductModal() {
+    setBanner(productModalStatus(), "", "");
     closeModal(productModal);
   }
 
@@ -748,6 +773,7 @@
       renderGalleryDraft();
     }
 
+    setBanner(productModalStatus(), "Image uploaded.", "ok");
     setBanner(appStatus, "Image uploaded.", "ok");
     closeCropper();
   }
@@ -933,16 +959,24 @@
 
   productForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const statusEl = productModalStatus();
+    setBanner(statusEl, "", "");
+
     const colId = document.getElementById("product-collection-id").value;
     const col = findCollection(colId);
     if (!col) {
-      setBanner(appStatus, "Could not find that collection. Reload and try again.", "error");
+      setBanner(
+        statusEl,
+        "Could not find that collection. Close this and try again.",
+        "error"
+      );
       return;
     }
 
     const title = document.getElementById("product-title").value.trim();
     if (!title) {
-      setBanner(appStatus, "Product title is required.", "error");
+      setBanner(statusEl, "Add a product title to save.", "error");
+      document.getElementById("product-title").focus();
       return;
     }
 
@@ -962,23 +996,36 @@
     };
 
     const saveBtn = productForm.querySelector('button[type="submit"]');
-    if (saveBtn) saveBtn.disabled = true;
-    const ok = await withSave(() => {
-      const latest = findCollection(colId);
-      if (!latest) throw new Error("Collection missing during save.");
-      const existing = latest.products.find((p) => p.id === id);
-      if (existing) {
-        Object.assign(existing, {
-          ...payload,
-          archived: existing.archived,
-          order: existing.order,
-        });
-      } else {
-        payload.order = latest.products.length;
-        latest.products.push(payload);
-      }
-    }, `Save product ${payload.title}`);
-    if (saveBtn) saveBtn.disabled = false;
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving…";
+    }
+    setBanner(statusEl, "Saving product…", "");
+
+    const ok = await withSave(
+      () => {
+        const latest = findCollection(colId);
+        if (!latest) throw new Error("Collection missing during save.");
+        const existing = latest.products.find((p) => p.id === id);
+        if (existing) {
+          Object.assign(existing, {
+            ...payload,
+            archived: existing.archived,
+            order: existing.order,
+          });
+        } else {
+          payload.order = latest.products.length;
+          latest.products.push(payload);
+        }
+      },
+      `Save product ${payload.title}`,
+      { errorBanner: statusEl }
+    );
+
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save product";
+    }
 
     if (ok) closeProductModal();
   });
@@ -1005,7 +1052,9 @@
   document.getElementById("btn-apply-crop").addEventListener("click", () => {
     applyCrop().catch((err) => {
       console.error(err);
-      setBanner(appStatus, err.message, "error");
+      const nice = friendlyError(err);
+      setBanner(productModalStatus(), nice, "error");
+      setBanner(appStatus, nice, "error");
     });
   });
 

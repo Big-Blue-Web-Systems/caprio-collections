@@ -156,23 +156,27 @@
           <h2 id="product-modal-title" style="font-family: var(--font-display)">
             Product
           </h2>
+          <p class="modal-hint">
+            Only <strong>Title</strong> is required. Description, affiliate link, and images are optional.
+          </p>
+          <div id="product-modal-status" class="status-banner hidden" role="alert"></div>
           <form id="product-form" class="form-grid" novalidate>
             <input type="hidden" id="product-id" />
             <input type="hidden" id="product-collection-id" />
             <div class="form-row">
-              <label for="product-title">Title</label>
-              <input id="product-title" required />
+              <label for="product-title">Title <span class="req-mark">required</span></label>
+              <input id="product-title" required aria-required="true" />
             </div>
             <div class="form-row">
-              <label for="product-description">Description</label>
+              <label for="product-description">Description <span class="opt-mark">optional</span></label>
               <textarea id="product-description" rows="4"></textarea>
             </div>
             <div class="form-row">
-              <label for="product-affiliate">Affiliate URL</label>
+              <label for="product-affiliate">Affiliate URL <span class="opt-mark">optional</span></label>
               <input id="product-affiliate" type="text" inputmode="url" placeholder="https://" />
             </div>
             <div class="form-row">
-              <label>Thumbnail</label>
+              <label>Thumbnail <span class="opt-mark">optional</span></label>
               <div style="display: flex; gap: 0.75rem; align-items: center">
                 <img
                   id="product-thumb-preview"
@@ -187,7 +191,7 @@
               <input type="hidden" id="product-thumbnail" />
             </div>
             <div class="form-row">
-              <label>Gallery images</label>
+              <label>Gallery images <span class="opt-mark">optional</span></label>
               <div id="gallery-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem"></div>
               <button class="btn btn-secondary btn-sm" type="button" id="btn-crop-gallery">
                 Add gallery photo

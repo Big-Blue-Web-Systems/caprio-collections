@@ -27,7 +27,7 @@
       ...(product.images || []),
     ].filter(Boolean);
     const unique = [...new Set(gallery)];
-    const photos = unique.length ? unique : [""];
+    const photos = unique.length ? unique : ["assets/brand/placeholder.svg"];
 
     const copy = window.__SITE_COPY__ || SiteCopy.DEFAULT_COPY;
     titleEl.textContent = product.title;
@@ -90,8 +90,12 @@
             (p) => `
             <article class="product-card" data-product-id="${p.id}" tabindex="0" role="button">
               <h3 class="product-card__title">${escapeHtml(p.title)}</h3>
-              <div class="product-card__thumb">
-                <img src="${assetUrl(p.thumbnail)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+              <div class="product-card__thumb${p.thumbnail ? "" : " product-card__thumb--empty"}">
+                ${
+                  p.thumbnail
+                    ? `<img src="${assetUrl(p.thumbnail)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
+                    : `<img src="${assetUrl("assets/brand/placeholder.svg")}" alt="" loading="lazy" />`
+                }
               </div>
               <a class="product-card__link" href="${escapeAttr(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-affiliate>
                 View affiliate link →

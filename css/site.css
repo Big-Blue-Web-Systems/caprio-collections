@@ -884,6 +884,41 @@ select {
   display: none !important;
 }
 
+.modal-hint {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.req-mark,
+.opt-mark {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-left: 0.35rem;
+}
+
+.req-mark {
+  color: #7a2e22;
+}
+
+.opt-mark {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.product-card__thumb--empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2c3330, #5b7c6e);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* Cropper modal extras */
 .crop-stage {
   max-height: 60vh;
