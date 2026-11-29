@@ -2,6 +2,8 @@
 
 Static affiliate collections site hosted on GitHub Pages. No database — products live in `data/collections.json` and images under `assets/products/`.
 
+> The repo is **public** so GitHub Pages works on the org’s current plan. Public visitors only see the site; admin writes still require a PAT.
+
 ## Live URLs
 
 - Public site: https://big-blue-web-systems.github.io/caprio-collections/
