@@ -5,8 +5,6 @@
   const adminApp = document.getElementById("admin-app");
   const loginForm = document.getElementById("login-form");
   const loginStatus = document.getElementById("login-status");
-  const tokenForm = document.getElementById("token-form");
-  const tokenStatus = document.getElementById("token-status");
   const appStatus = document.getElementById("app-status");
   const collectionsEl = document.getElementById("collections-admin");
 
@@ -34,7 +32,7 @@
 
   function requireToken() {
     if (!GitHub.getToken()) {
-      throw new Error("Add a GitHub PAT before saving changes.");
+      throw new Error("Sign in again — password missing from this session.");
     }
   }
 
@@ -49,7 +47,6 @@
     sessionStorage.setItem(AUTH_KEY, "1");
     loginPanel.classList.add("hidden");
     adminApp.classList.remove("hidden");
-    refreshTokenUI();
     loadData();
   }
 
@@ -58,16 +55,8 @@
     GitHub.clearToken();
     adminApp.classList.add("hidden");
     loginPanel.classList.remove("hidden");
-  }
-
-  function refreshTokenUI() {
-    const has = Boolean(GitHub.getToken());
-    document.getElementById("gh-token").value = has ? "••••••••••••••••" : "";
-    setBanner(
-      tokenStatus,
-      has ? "Token loaded for this session." : "No token set yet.",
-      has ? "ok" : ""
-    );
+    loginForm.reset();
+    setBanner(loginStatus, "", "");
   }
 
   async function loadData() {
@@ -509,42 +498,30 @@
 
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const value = document.getElementById("passphrase").value;
-    const hash = await hashPassphrase(value);
-    if (hash !== SITE.adminPassHash) {
-      setBanner(loginStatus, "Incorrect passphrase.", "error");
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    if (!username || !password) {
+      setBanner(loginStatus, "Enter a username and password.", "error");
       return;
     }
-    setBanner(loginStatus, "", "");
-    unlockUI();
-  });
 
-  tokenForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const input = document.getElementById("gh-token");
-    const raw = input.value.trim();
-    if (!raw || raw.startsWith("••")) {
-      setBanner(tokenStatus, "Enter a new token.", "error");
+    const hash = await hashPassphrase(username);
+    if (hash !== SITE.adminPassHash) {
+      setBanner(loginStatus, "Incorrect username or password.", "error");
       return;
     }
-    GitHub.setToken(raw);
+
+    GitHub.setToken(password);
     try {
-      const user = await GitHub.verifyToken();
-      setBanner(
-        tokenStatus,
-        `Authenticated as ${user.login}. Ready to save.`,
-        "ok"
-      );
-      input.value = "••••••••••••••••";
+      setBanner(loginStatus, "Signing in…", "");
+      await GitHub.verifyToken();
+      setBanner(loginStatus, "", "");
+      unlockUI();
     } catch (err) {
       GitHub.clearToken();
-      setBanner(tokenStatus, err.message, "error");
+      setBanner(loginStatus, "Incorrect username or password.", "error");
+      console.error(err);
     }
-  });
-
-  document.getElementById("btn-clear-token").addEventListener("click", () => {
-    GitHub.clearToken();
-    refreshTokenUI();
   });
 
   document.getElementById("btn-logout").addEventListener("click", lockUI);
@@ -708,7 +685,9 @@
     else if (productModal.classList.contains("is-open")) closeProductModal();
   });
 
-  if (sessionStorage.getItem(AUTH_KEY) === "1") {
+  if (sessionStorage.getItem(AUTH_KEY) === "1" && GitHub.getToken()) {
     unlockUI();
+  } else {
+    sessionStorage.removeItem(AUTH_KEY);
   }
 })();

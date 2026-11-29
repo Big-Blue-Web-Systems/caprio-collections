@@ -21,23 +21,28 @@
     <main class="admin-shell">
       <div id="login-panel" class="admin-card">
         <h1>Admin access</h1>
-        <p>
-          Enter the site passphrase to unlock the portal. Writes require a
-          fine-grained GitHub PAT with Contents access on this repo (kept in
-          session storage only).
-        </p>
+        <p>Sign in to manage collections and products.</p>
         <form id="login-form" class="form-grid">
           <div class="form-row">
-            <label for="passphrase">Passphrase</label>
+            <label for="username">Username</label>
             <input
-              id="passphrase"
+              id="username"
+              type="text"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="form-row">
+            <label for="password">Password</label>
+            <input
+              id="password"
               type="password"
               autocomplete="current-password"
               required
             />
           </div>
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Unlock</button>
+            <button class="btn btn-primary" type="submit">Sign in</button>
           </div>
         </form>
         <div id="login-status" class="status-banner hidden" style="margin-top: 1rem"></div>
@@ -58,37 +63,9 @@
               Reload
             </button>
             <button class="btn btn-ghost btn-sm" type="button" id="btn-logout">
-              Lock
+              Sign out
             </button>
           </div>
-        </div>
-
-        <div id="token-panel" class="admin-card">
-          <h2>GitHub write token</h2>
-          <p>
-            Paste a fine-grained PAT for
-            <strong>Big-Blue-Web-Systems/caprio-collections</strong> with
-            <strong>Contents: Read and write</strong>. It never leaves this
-            browser session.
-          </p>
-          <form id="token-form" class="form-grid">
-            <div class="form-row">
-              <label for="gh-token">Personal access token</label>
-              <input
-                id="gh-token"
-                type="password"
-                autocomplete="off"
-                placeholder="github_pat_…"
-              />
-            </div>
-            <div class="form-actions">
-              <button class="btn btn-primary" type="submit">Save token</button>
-              <button class="btn btn-ghost" type="button" id="btn-clear-token">
-                Clear token
-              </button>
-            </div>
-          </form>
-          <div id="token-status" class="status-banner hidden" style="margin-top: 1rem"></div>
         </div>
 
         <div class="admin-card">

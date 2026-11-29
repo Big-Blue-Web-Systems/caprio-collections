@@ -2,7 +2,7 @@
 
 Static affiliate collections site hosted on GitHub Pages. No database — products live in `data/collections.json` and images under `assets/products/`.
 
-> The repo is **public** so GitHub Pages works on the org’s current plan. Public visitors only see the site; admin writes still require a PAT.
+> The repo is **public** so GitHub Pages works on the org’s current plan. Public visitors only see the site; admin writes still require a signed-in session.
 
 ## Live URLs
 
@@ -12,9 +12,9 @@ Static affiliate collections site hosted on GitHub Pages. No database — produc
 ## Admin access
 
 1. Open `/admin/`
-2. Passphrase: `[redacted]`
-3. Create a **fine-grained GitHub PAT** limited to this repo with **Contents: Read and write**
-4. Paste the token in the admin panel (stored in `sessionStorage` only for that browser tab session)
+2. **Username:** `[redacted]`
+3. **Password:** a fine-grained GitHub PAT limited to this repo with **Contents: Read and write**
+4. Credentials stay in `sessionStorage` for that browser tab only
 
 After saving, GitHub Pages usually refreshes within a minute or two.
 
