@@ -67,24 +67,6 @@
           "order": 1
         }
       ]
-    },
-    {
-      "id": "col_mx1iav6k_xes9x9",
-      "title": "Space Disco Party",
-      "archived": false,
-      "order": 2,
-      "products": [
-        {
-          "id": "prd_mx1is1wm_tqiimw",
-          "title": "Inflatable Aliens (36 Pack)",
-          "description": "",
-          "affiliateUrl": "",
-          "thumbnail": "",
-          "images": [],
-          "archived": false,
-          "order": 0
-        }
-      ]
     }
   ]
 }
