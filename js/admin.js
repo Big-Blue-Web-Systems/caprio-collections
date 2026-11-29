@@ -81,6 +81,13 @@
     }
   }
 
+  const DRAG_HANDLE_SVG = `
+    <svg class="drag-handle__icon" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/>
+      <circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/>
+      <circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/>
+    </svg>`;
+
   function renderCollections() {
     const cols = Store.sortByOrder(state.collections);
     if (!cols.length) {
@@ -95,7 +102,10 @@
         const productRows = products
           .map(
             (p) => `
-            <div class="product-admin" data-product-id="${p.id}">
+            <div class="product-admin" data-product-id="${p.id}" data-sortable-item>
+              <button type="button" class="drag-handle" aria-label="Drag to reorder product" title="Drag to reorder" data-drag-handle>
+                ${DRAG_HANDLE_SVG}
+              </button>
               <div class="product-admin__thumb">
                 <img src="${assetUrl(p.thumbnail)}" alt="" />
               </div>
@@ -104,8 +114,6 @@
                 <span>${p.archived ? "Archived · " : ""}${escapeHtml(p.affiliateUrl || "No affiliate link")}</span>
               </div>
               <div class="product-admin__actions">
-                <button class="btn btn-ghost btn-sm" type="button" data-move-product="up" data-id="${p.id}" data-col="${col.id}">↑</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-move-product="down" data-id="${p.id}" data-col="${col.id}">↓</button>
                 <button class="btn btn-secondary btn-sm" type="button" data-edit-product="${p.id}" data-col="${col.id}">Edit</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-product="${p.id}" data-col="${col.id}">${p.archived ? "Unarchive" : "Archive"}</button>
                 <button class="btn btn-danger btn-sm" type="button" data-delete-product="${p.id}" data-col="${col.id}">Delete</button>
@@ -115,24 +123,29 @@
           .join("");
 
         return `
-          <section class="collection-admin" data-collection-id="${col.id}">
+          <section class="collection-admin" data-collection-id="${col.id}" data-sortable-item>
             <div class="collection-admin__head">
-              <div>
+              <div class="collection-admin__title-row">
+                <button type="button" class="drag-handle" aria-label="Drag to reorder collection" title="Drag to reorder" data-drag-handle>
+                  ${DRAG_HANDLE_SVG}
+                </button>
                 <h3>${escapeHtml(col.title)} ${col.archived ? '<span class="chip archived">Archived</span>' : ""}</h3>
               </div>
               <div class="form-actions">
-                <button class="btn btn-ghost btn-sm" type="button" data-move-col="up" data-col="${col.id}">↑</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-move-col="down" data-col="${col.id}">↓</button>
                 <button class="btn btn-secondary btn-sm" type="button" data-rename-col="${col.id}">Rename</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-col="${col.id}">${col.archived ? "Unarchive" : "Archive"}</button>
                 <button class="btn btn-primary btn-sm" type="button" data-add-product="${col.id}">Add product</button>
                 <button class="btn btn-danger btn-sm" type="button" data-delete-col="${col.id}">Delete</button>
               </div>
             </div>
-            ${productRows || '<p class="empty-state" style="margin:0;border:0;border-radius:0">No products yet.</p>'}
+            <div class="product-admin-list" data-product-list data-col="${col.id}">
+              ${productRows || '<p class="empty-state" style="margin:0;border:0;border-radius:0">No products yet.</p>'}
+            </div>
           </section>`;
       })
       .join("");
+
+    bindAllSortables();
   }
 
   function findCollection(id) {
@@ -150,18 +163,203 @@
     });
   }
 
-  function moveItem(list, id, direction) {
-    const idx = list.findIndex((item) => item.id === id);
-    if (idx < 0) return false;
-    const target = direction === "up" ? idx - 1 : idx + 1;
-    if (target < 0 || target >= list.length) return false;
-    const copy = Store.sortByOrder(list);
-    const [item] = copy.splice(idx, 1);
-    copy.splice(target, 0, item);
-    reindex(copy);
+  function reorderListByDomIds(list, ids) {
+    const map = new Map(list.map((item) => [item.id, item]));
+    const next = ids.map((id) => map.get(id)).filter(Boolean);
+    // Keep any items missing from DOM (shouldn't happen) at the end
+    list.forEach((item) => {
+      if (!ids.includes(item.id)) next.push(item);
+    });
+    reindex(next);
     list.length = 0;
-    list.push(...copy);
-    return true;
+    list.push(...next);
+  }
+
+  function bindSortableList(container, itemSelector, { onDrop }) {
+    const LONG_PRESS_MS = 420;
+    const MOVE_CANCEL_PX = 12;
+    let active = null;
+
+    function clearLiftHints() {
+      container
+        .querySelectorAll(".is-drag-ready, .is-dragging, .is-drop-target")
+        .forEach((el) => {
+          el.classList.remove("is-drag-ready", "is-dragging", "is-drop-target");
+        });
+    }
+
+    function listItems() {
+      return [...container.children].filter((el) =>
+        el.matches?.(itemSelector)
+      );
+    }
+
+    function startDrag(item, pointerId, clientX, clientY) {
+      clearTimeout(active?.timer);
+      active = {
+        item,
+        pointerId,
+        startX: clientX,
+        startY: clientY,
+        dragging: true,
+        timer: null,
+        moved: false,
+      };
+      item.classList.remove("is-drag-ready");
+      item.classList.add("is-dragging");
+      item.setPointerCapture?.(pointerId);
+      if (navigator.vibrate) navigator.vibrate(18);
+    }
+
+    function armLongPress(item, pointerId, clientX, clientY, fromHandle) {
+      active = {
+        item,
+        pointerId,
+        startX: clientX,
+        startY: clientY,
+        dragging: false,
+        timer: null,
+        moved: false,
+        fromHandle,
+      };
+
+      // Grip handle starts immediately; row body uses long-press (mobile)
+      if (fromHandle) {
+        startDrag(item, pointerId, clientX, clientY);
+        return;
+      }
+
+      item.classList.add("is-drag-ready");
+      active.timer = setTimeout(() => {
+        if (!active || active.item !== item || active.moved) return;
+        startDrag(item, pointerId, clientX, clientY);
+      }, LONG_PRESS_MS);
+    }
+
+    function onPointerDown(e) {
+      if (e.button != null && e.button !== 0) return;
+      if (e.target.closest("button:not([data-drag-handle]), a, input, textarea, select")) {
+        return;
+      }
+
+      const item = e.target.closest(itemSelector);
+      if (!item || !container.contains(item)) return;
+      if (item.parentElement !== container) return;
+
+      // Don't let collection sorting capture product-row gestures
+      if (
+        itemSelector === ".collection-admin" &&
+        e.target.closest("[data-product-list]")
+      ) {
+        return;
+      }
+      if (
+        itemSelector === ".collection-admin" &&
+        !e.target.closest(".collection-admin__head")
+      ) {
+        return;
+      }
+
+      const fromHandle = Boolean(e.target.closest("[data-drag-handle]"));
+      const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+      // Desktop: grip only. Mobile: grip or long-press on the row.
+      if (!fromHandle && !isCoarse) return;
+
+      e.preventDefault();
+      armLongPress(item, e.pointerId, e.clientX, e.clientY, fromHandle);
+    }
+
+    function onPointerMove(e) {
+      if (!active || active.pointerId !== e.pointerId) return;
+      const dx = e.clientX - active.startX;
+      const dy = e.clientY - active.startY;
+
+      if (!active.dragging) {
+        if (Math.hypot(dx, dy) > MOVE_CANCEL_PX) {
+          active.moved = true;
+          clearTimeout(active.timer);
+          active.item.classList.remove("is-drag-ready");
+          active = null;
+        }
+        return;
+      }
+
+      e.preventDefault();
+      const y = e.clientY;
+      const siblings = listItems().filter((el) => el !== active.item);
+      siblings.forEach((el) => el.classList.remove("is-drop-target"));
+      let placed = false;
+      for (const sibling of siblings) {
+        const rect = sibling.getBoundingClientRect();
+        const mid = rect.top + rect.height / 2;
+        if (y < mid) {
+          sibling.classList.add("is-drop-target");
+          container.insertBefore(active.item, sibling);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        container.appendChild(active.item);
+      }
+    }
+
+    async function finish(e) {
+      if (!active || (e && active.pointerId !== e.pointerId)) return;
+      const wasDragging = active.dragging;
+      const item = active.item;
+      clearTimeout(active.timer);
+      active = null;
+      clearLiftHints();
+      item.classList.remove("is-dragging", "is-drag-ready");
+
+      if (!wasDragging) return;
+
+      const ids = listItems().map(
+        (el) => el.dataset.collectionId || el.dataset.productId
+      );
+      try {
+        await onDrop(ids);
+      } catch (err) {
+        console.error(err);
+        setBanner(appStatus, err.message, "error");
+        renderCollections();
+      }
+    }
+
+    container.addEventListener("pointerdown", onPointerDown);
+    container.addEventListener("pointermove", onPointerMove);
+    container.addEventListener("pointerup", finish);
+    container.addEventListener("pointercancel", finish);
+  }
+
+  function bindAllSortables() {
+    // Rebind by cloning node to drop old listeners — replace with fresh container wiring via flag
+    if (!collectionsEl.dataset.dndBound) {
+      collectionsEl.dataset.dndBound = "1";
+      bindSortableList(collectionsEl, ".collection-admin", {
+        onDrop: async (ids) => {
+          await withSave(() => {
+            reorderListByDomIds(state.collections, ids);
+          }, "Reorder collections");
+        },
+      });
+    }
+
+    collectionsEl.querySelectorAll("[data-product-list]").forEach((list) => {
+      if (list.dataset.dndBound) return;
+      list.dataset.dndBound = "1";
+      const colId = list.dataset.col;
+      bindSortableList(list, ".product-admin", {
+        onDrop: async (ids) => {
+          const col = findCollection(colId);
+          if (!col) return;
+          await withSave(() => {
+            reorderListByDomIds(col.products, ids);
+          }, "Reorder products");
+        },
+      });
+    });
   }
 
   async function withSave(action, message) {
@@ -404,13 +602,6 @@
       return;
     }
 
-    if (t.dataset.moveCol) {
-      await withSave(() => {
-        moveItem(state.collections, t.dataset.col, t.dataset.moveCol);
-      }, "Reorder collections");
-      return;
-    }
-
     if (t.dataset.addProduct) {
       openProductModal(t.dataset.addProduct, null);
       return;
@@ -440,15 +631,6 @@
         col.products = col.products.filter((p) => p.id !== product.id);
         reindex(col.products);
       }, `Delete product ${product.title}`);
-      return;
-    }
-
-    if (t.dataset.moveProduct) {
-      const col = findCollection(t.dataset.col);
-      if (!col) return;
-      await withSave(() => {
-        moveItem(col.products, t.dataset.id, t.dataset.moveProduct);
-      }, "Reorder products");
     }
   });
 
