@@ -21,6 +21,8 @@
   let galleryDraft = [];
   let copySaveTimer = null;
   let copySaveSeq = 0;
+  let copySaveChain = Promise.resolve();
+  let copySaveQueued = false;
 
   const landingPreview = document.getElementById("landing-preview");
   const copyStatusChip = document.getElementById("copy-status");
@@ -190,24 +192,41 @@
     copyStatusChip.textContent = "Saving…";
     clearTimeout(copySaveTimer);
     copySaveTimer = setTimeout(() => {
-      saveCopy().catch((err) => {
+      enqueueCopySave();
+    }, 850);
+  }
+
+  function enqueueCopySave() {
+    if (copySaveQueued) return;
+    copySaveQueued = true;
+    copySaveChain = copySaveChain
+      .catch(() => {})
+      .then(async () => {
+        copySaveQueued = false;
+        await saveCopy();
+      })
+      .catch((err) => {
         console.error(err);
         copyStatusChip.textContent = "Save failed";
         setBanner(copyStatusBanner, err.message, "error");
       });
-    }, 850);
   }
 
   async function saveCopy() {
     requireToken();
     const seq = ++copySaveSeq;
+    const payload = { ...copyState };
     setBanner(copyStatusBanner, "Publishing landing copy…", "");
     await GitHub.saveJson(
       SITE.copyPath,
-      copyState,
+      payload,
       "Update landing page copy"
     );
-    if (seq !== copySaveSeq) return;
+    // If newer edits landed while we were saving, queue another pass
+    if (seq !== copySaveSeq) {
+      enqueueCopySave();
+      return;
+    }
     copyStatusChip.textContent = "Saved";
     setBanner(
       copyStatusBanner,
