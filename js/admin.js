@@ -22,7 +22,7 @@
   let copySaveTimer = null;
   let copySaveSeq = 0;
 
-  const copyForm = document.getElementById("copy-form");
+  const landingPreview = document.getElementById("landing-preview");
   const copyStatusChip = document.getElementById("copy-status");
   const copyStatusBanner = document.getElementById("copy-status-banner");
 
@@ -74,7 +74,7 @@
       ]);
       state = store;
       copyState = copy;
-      renderCopyForm();
+      renderLandingPreview();
       renderCollections();
       setBanner(appStatus, "", "");
       setBanner(copyStatusBanner, "", "");
@@ -84,22 +84,106 @@
     }
   }
 
-  function renderCopyForm() {
-    copyForm.innerHTML = SiteCopy.FIELD_META.map(({ key, label, type }) => {
-      const value = escapeHtml(copyState[key] || "");
-      if (type === "textarea") {
+  function editable(key, tag, className, extraAttrs = "") {
+    const value = escapeHtml(copyState[key] || "");
+    return `<${tag} class="${className}" data-copy="${key}" contenteditable="true" spellcheck="true" ${extraAttrs}>${value}</${tag}>`;
+  }
+
+  function renderLandingPreview() {
+    const publicData = Store.publicView(state);
+    const collectionPreview = publicData.collections
+      .map((col, index) => {
+        const products = col.products
+          .map(
+            (p) => `
+            <article class="product-card">
+              <h3 class="product-card__title">${escapeHtml(p.title)}</h3>
+              <div class="product-card__thumb">
+                <img src="${assetUrl(p.thumbnail)}" alt="" />
+              </div>
+              <span class="product-card__link">View affiliate link →</span>
+            </article>`
+          )
+          .join("");
         return `
+          <section class="collection ${index === 0 ? "is-open" : ""}">
+            <button class="collection__toggle" type="button" tabindex="-1">
+              <span>
+                <h3 class="collection__title">${escapeHtml(col.title)}</h3>
+                <span class="collection__meta">${col.products.length} product${col.products.length === 1 ? "" : "s"}</span>
+              </span>
+              <span class="collection__chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="collection__panel">
+              <div class="collection__panel-inner">
+                <div class="product-grid">${products}</div>
+              </div>
+            </div>
+          </section>`;
+      })
+      .join("");
+
+    landingPreview.innerHTML = `
+      <div class="landing-preview__seo">
+        <div>
+          <div class="landing-preview__seo-label">Browser tab title</div>
+          ${editable("documentTitle", "div", "")}
+        </div>
+        <div>
+          <div class="landing-preview__seo-label">Meta description</div>
+          ${editable("metaDescription", "div", "")}
+        </div>
+      </div>
+
+      <header class="site-header">
+        <div class="site-header__inner">
+          ${editable("navBrand", "a", "brand", 'href="#"')}
+          ${editable("navBrowse", "a", "nav-link", 'href="#"')}
+        </div>
+      </header>
+
+      <section class="hero" aria-label="Hero">
+        <div class="hero__media" aria-hidden="true"></div>
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__content">
+          ${editable("heroBrand", "h1", "hero__brand")}
+          ${editable("heroLede", "p", "hero__lede")}
+          ${editable("heroCta", "a", "hero__cta", 'href="#"')}
+        </div>
+      </section>
+
+      <main class="collections wrap">
+        ${editable("sectionKicker", "p", "section-kicker")}
+        ${editable("sectionTitle", "h2", "section-title")}
+        <div>${collectionPreview || '<div class="empty-state">No published collections yet.</div>'}</div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="wrap site-footer__inner">
+          ${editable("footerText", "p", "")}
+          <span class="footer-lock" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+              <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+            </svg>
+          </span>
+        </div>
+      </footer>
+
+      <div class="landing-preview__detail">
+        <h3>Product detail popup text</h3>
+        <div class="form-grid">
           <div class="form-row">
-            <label for="copy-${key}">${escapeHtml(label)}</label>
-            <textarea id="copy-${key}" data-copy-key="${key}" rows="3">${value}</textarea>
-          </div>`;
-      }
-      return `
-        <div class="form-row">
-          <label for="copy-${key}">${escapeHtml(label)}</label>
-          <input id="copy-${key}" data-copy-key="${key}" type="text" value="${value}" />
-        </div>`;
-    }).join("");
+            <label>Affiliate button</label>
+            ${editable("detailAffiliateCta", "div", "btn btn-primary")}
+          </div>
+          <div class="form-row">
+            <label>Empty description fallback</label>
+            ${editable("detailNoDescription", "div", "")}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function scheduleCopySave() {
@@ -132,11 +216,34 @@
     );
   }
 
-  copyForm.addEventListener("input", (e) => {
-    const field = e.target.closest("[data-copy-key]");
+  landingPreview.addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (link) e.preventDefault();
+    const toggle = e.target.closest(".collection__toggle");
+    if (toggle) {
+      e.preventDefault();
+      const section = toggle.closest(".collection");
+      section?.classList.toggle("is-open");
+      return;
+    }
+  });
+
+  landingPreview.addEventListener("keydown", (e) => {
+    const field = e.target.closest("[data-copy][contenteditable='true']");
     if (!field) return;
-    const key = field.dataset.copyKey;
-    copyState[key] = field.value;
+    const key = field.getAttribute("data-copy");
+    const multiline = key === "heroLede" || key === "footerText" || key === "metaDescription";
+    if (e.key === "Enter" && !multiline) {
+      e.preventDefault();
+      field.blur();
+    }
+  });
+
+  landingPreview.addEventListener("input", (e) => {
+    const field = e.target.closest("[data-copy][contenteditable='true']");
+    if (!field) return;
+    const key = field.getAttribute("data-copy");
+    copyState[key] = field.textContent || "";
     scheduleCopySave();
   });
 

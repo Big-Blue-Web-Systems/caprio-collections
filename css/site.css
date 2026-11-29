@@ -111,9 +111,22 @@ select {
   inset: 0;
   background:
     linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%),
-    url("../assets/brand/hero-bg.svg") center / cover no-repeat;
+    url("../assets/brand/hero-bg.svg?v=3") center center / cover no-repeat;
   transform: scale(1.02);
   animation: heroDrift 18s ease-in-out infinite alternate;
+}
+
+.hero__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 300px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .hero__content {
@@ -542,7 +555,7 @@ select {
 
 /* Admin */
 .admin-shell {
-  width: min(100% - 2rem, 1100px);
+  width: min(100% - 2rem, 1180px);
   margin: 1.5rem auto 3rem;
 }
 
@@ -553,6 +566,112 @@ select {
   padding: 1.35rem;
   box-shadow: 0 10px 28px rgba(21, 32, 28, 0.05);
   margin-bottom: 1rem;
+}
+
+.admin-card--preview {
+  padding-bottom: 1rem;
+}
+
+.landing-preview {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.landing-preview .site-header,
+.landing-preview .hero,
+.landing-preview .collections,
+.landing-preview .site-footer {
+  pointer-events: auto;
+}
+
+.landing-preview .site-header {
+  position: relative;
+}
+
+.landing-preview .hero {
+  min-height: 420px;
+}
+
+.landing-preview .collections {
+  padding: 2rem 0 2.5rem;
+}
+
+.landing-preview .site-footer {
+  padding: 1.1rem 0 1.35rem;
+}
+
+.landing-preview [data-copy][contenteditable="true"] {
+  outline: 1px dashed transparent;
+  border-radius: 4px;
+  cursor: text;
+  transition: outline-color 0.15s ease, background 0.15s ease;
+}
+
+.landing-preview [data-copy][contenteditable="true"]:hover {
+  outline-color: rgba(91, 124, 110, 0.45);
+  background: rgba(91, 124, 110, 0.06);
+}
+
+.landing-preview [data-copy][contenteditable="true"]:focus {
+  outline-color: var(--sage);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.landing-preview .hero [data-copy][contenteditable="true"]:focus {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.landing-preview__seo {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+  background: #eef2f0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.landing-preview__seo-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.landing-preview__seo [data-copy] {
+  display: block;
+  padding: 0.35rem 0.45rem;
+  border-radius: 6px;
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.landing-preview__detail {
+  margin: 0 1.25rem 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed rgba(91, 124, 110, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.landing-preview__detail h3 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.landing-preview .product-grid {
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.landing-preview .hero__cta,
+.landing-preview .brand,
+.landing-preview .nav-link {
+  cursor: text;
 }
 
 .admin-card h1,

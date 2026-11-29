@@ -68,17 +68,18 @@
           </div>
         </div>
 
-        <div class="admin-card">
+        <div class="admin-card admin-card--preview">
           <div class="admin-toolbar">
-            <h2 style="margin: 0">Landing page copy</h2>
+            <div>
+              <h2 style="margin: 0">Landing page</h2>
+              <p style="margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.9rem">
+                Click any text to edit. Changes autosave and publish.
+              </p>
+            </div>
             <span id="copy-status" class="chip">Autosave on</span>
           </div>
-          <p style="margin-top: 0; color: var(--ink-soft)">
-            Edit any line of public landing text. Changes autosave and publish to
-            GitHub Pages.
-          </p>
           <div id="copy-status-banner" class="status-banner hidden" style="margin-bottom: 1rem"></div>
-          <form id="copy-form" class="form-grid"></form>
+          <div id="landing-preview" class="landing-preview" aria-label="Editable homepage preview"></div>
         </div>
 
         <div class="admin-card">
