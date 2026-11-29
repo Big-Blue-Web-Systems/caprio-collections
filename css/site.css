@@ -663,15 +663,38 @@ select {
   font-size: 1rem;
 }
 
-.landing-preview .product-grid {
-  pointer-events: none;
-  opacity: 0.92;
+.landing-preview__note {
+  margin-top: 0.75rem;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.landing-preview__tile-sample {
+  margin-top: 0.85rem;
 }
 
 .landing-preview .hero__cta,
 .landing-preview .brand,
-.landing-preview .nav-link {
+.landing-preview .nav-link,
+.landing-preview__editable-cta,
+.landing-preview__editable-btn {
   cursor: text;
+}
+
+.landing-preview__editable-btn:hover,
+.landing-preview__editable-btn:focus {
+  background: var(--ink) !important;
+  color: #fff !important;
+}
+
+.landing-preview [data-copy="detailAffiliateCta"]:hover,
+.landing-preview [data-copy="detailAffiliateCta"]:focus {
+  background: var(--ink) !important;
+  color: #fff !important;
 }
 
 .admin-card h1,

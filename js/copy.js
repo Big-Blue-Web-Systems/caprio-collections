@@ -13,6 +13,7 @@
     sectionKicker: "Collections",
     sectionTitle: "Explore by set",
     footerText: "© Caprio Collections. Affiliate links may earn a commission.",
+    tileAffiliateCta: "Buy Now",
     detailAffiliateCta: "Shop this pick",
     detailNoDescription: "No description yet.",
   };
@@ -27,6 +28,7 @@
     { key: "heroCta", label: "Hero button", type: "text" },
     { key: "sectionKicker", label: "Collections kicker", type: "text" },
     { key: "sectionTitle", label: "Collections section title", type: "text" },
+    { key: "tileAffiliateCta", label: "Product tile button", type: "text" },
     { key: "footerText", label: "Footer text", type: "textarea" },
     { key: "detailAffiliateCta", label: "Product detail button", type: "text" },
     {

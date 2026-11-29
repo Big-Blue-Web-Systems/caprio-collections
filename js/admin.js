@@ -115,39 +115,6 @@
   }
 
   function renderLandingPreview() {
-    const publicData = Store.publicView(state);
-    const collectionPreview = publicData.collections
-      .map((col, index) => {
-        const products = col.products
-          .map(
-            (p) => `
-            <article class="product-card">
-              <h3 class="product-card__title">${escapeHtml(p.title)}</h3>
-              <div class="product-card__thumb">
-                <img src="${productThumbSrc(p.thumbnail)}" alt="" />
-              </div>
-              <span class="product-card__link">View affiliate link →</span>
-            </article>`
-          )
-          .join("");
-        return `
-          <section class="collection ${index === 0 ? "is-open" : ""}">
-            <button class="collection__toggle" type="button" tabindex="-1">
-              <span>
-                <h3 class="collection__title">${escapeHtml(col.title)}</h3>
-                <span class="collection__meta">${col.products.length} product${col.products.length === 1 ? "" : "s"}</span>
-              </span>
-              <span class="collection__chevron" aria-hidden="true">▾</span>
-            </button>
-            <div class="collection__panel">
-              <div class="collection__panel-inner">
-                <div class="product-grid">${products}</div>
-              </div>
-            </div>
-          </section>`;
-      })
-      .join("");
-
     landingPreview.innerHTML = `
       <div class="landing-preview__seo">
         <div>
@@ -180,7 +147,13 @@
       <main class="collections wrap">
         ${editable("sectionKicker", "p", "section-kicker")}
         ${editable("sectionTitle", "h2", "section-title")}
-        <div>${collectionPreview || '<div class="empty-state">No published collections yet.</div>'}</div>
+        <div class="landing-preview__note">
+          Collections and products are managed below — only editable page copy is shown here.
+          <div class="landing-preview__tile-sample">
+            <span class="landing-preview__seo-label">Product tile button</span>
+            ${editable("tileAffiliateCta", "span", "product-card__link landing-preview__editable-cta")}
+          </div>
+        </div>
       </main>
 
       <footer class="site-footer">
@@ -200,7 +173,7 @@
         <div class="form-grid">
           <div class="form-row">
             <label>Affiliate button</label>
-            ${editable("detailAffiliateCta", "div", "btn btn-primary")}
+            ${editable("detailAffiliateCta", "div", "btn btn-primary landing-preview__editable-btn")}
           </div>
           <div class="form-row">
             <label>Empty description fallback</label>

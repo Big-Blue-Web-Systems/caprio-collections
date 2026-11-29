@@ -98,7 +98,7 @@
                 }
               </div>
               <a class="product-card__link" href="${escapeAttr(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-affiliate>
-                View affiliate link →
+                ${escapeHtml((window.__SITE_COPY__ || SiteCopy.DEFAULT_COPY).tileAffiliateCta || "Buy Now")}
               </a>
             </article>`
           )
