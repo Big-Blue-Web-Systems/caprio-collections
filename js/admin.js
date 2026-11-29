@@ -10,9 +10,14 @@
 
   const productModal = document.getElementById("product-modal");
   const productForm = document.getElementById("product-form");
+  const collectionModal = document.getElementById("collection-modal");
+  const collectionForm = document.getElementById("collection-form");
+  const confirmModal = document.getElementById("confirm-modal");
   const cropModal = document.getElementById("crop-modal");
   const cropImage = document.getElementById("crop-image");
   const cropFile = document.getElementById("crop-file");
+
+  let confirmAction = null;
 
   let state = { collections: [] };
   let copyState = SiteCopy.normalize(null);
@@ -582,6 +587,48 @@
     return `https://${raw}`;
   }
 
+  function openModal(el) {
+    el.classList.add("is-open");
+    el.setAttribute("aria-hidden", "false");
+  }
+
+  function closeModal(el) {
+    el.classList.remove("is-open");
+    el.setAttribute("aria-hidden", "true");
+  }
+
+  function openCollectionModal(collection) {
+    document.getElementById("collection-edit-id").value = collection?.id || "";
+    document.getElementById("collection-title").value = collection?.title || "";
+    document.getElementById("collection-modal-title").textContent = collection
+      ? "Rename collection"
+      : "New collection";
+    document.getElementById("collection-submit").textContent = collection
+      ? "Save changes"
+      : "Create collection";
+    openModal(collectionModal);
+    setTimeout(() => document.getElementById("collection-title").focus(), 50);
+  }
+
+  function closeCollectionModal() {
+    closeModal(collectionModal);
+    collectionForm.reset();
+    document.getElementById("collection-edit-id").value = "";
+  }
+
+  function openConfirmModal({ title, body, confirmLabel = "Delete", onConfirm }) {
+    document.getElementById("confirm-modal-title").textContent = title;
+    document.getElementById("confirm-modal-body").textContent = body;
+    document.getElementById("confirm-accept").textContent = confirmLabel;
+    confirmAction = onConfirm;
+    openModal(confirmModal);
+  }
+
+  function closeConfirmModal() {
+    closeModal(confirmModal);
+    confirmAction = null;
+  }
+
   function openProductModal(colId, product) {
     document.getElementById("product-collection-id").value = colId;
     document.getElementById("product-id").value = product?.id || "";
@@ -600,13 +647,12 @@
     document.getElementById("product-modal-title").textContent = product
       ? "Edit product"
       : "New product";
-    productModal.classList.add("is-open");
-    productModal.setAttribute("aria-hidden", "false");
+    openModal(productModal);
+    setTimeout(() => document.getElementById("product-title").focus(), 50);
   }
 
   function closeProductModal() {
-    productModal.classList.remove("is-open");
-    productModal.setAttribute("aria-hidden", "true");
+    closeModal(productModal);
   }
 
   function renderGalleryDraft() {
@@ -749,20 +795,65 @@
 
   document
     .getElementById("btn-add-collection")
-    .addEventListener("click", async () => {
-      const title = prompt("Collection title?");
-      if (!title) return;
-      await withSave(() => {
+    .addEventListener("click", () => openCollectionModal(null));
+
+  collectionForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = document.getElementById("collection-title").value.trim();
+    if (!title) {
+      setBanner(appStatus, "Collection title is required.", "error");
+      return;
+    }
+    const editId = document.getElementById("collection-edit-id").value;
+    const submitBtn = document.getElementById("collection-submit");
+    submitBtn.disabled = true;
+
+    let ok = false;
+    if (editId) {
+      const col = findCollection(editId);
+      if (!col) {
+        setBanner(appStatus, "Could not find that collection.", "error");
+        submitBtn.disabled = false;
+        return;
+      }
+      if (title === col.title) {
+        submitBtn.disabled = false;
+        closeCollectionModal();
+        return;
+      }
+      ok = await withSave(() => {
+        col.title = title;
+      }, `Rename collection to ${title}`);
+    } else {
+      ok = await withSave(() => {
         state.collections.push({
           id: uid("col"),
-          title: title.trim(),
+          title,
           archived: false,
           order: state.collections.length,
           products: [],
         });
         reindex(Store.sortByOrder(state.collections));
-      }, `Add collection: ${title.trim()}`);
-    });
+      }, `Add collection: ${title}`);
+    }
+
+    submitBtn.disabled = false;
+    if (ok) closeCollectionModal();
+  });
+
+  document.querySelectorAll("[data-close-collection]").forEach((el) => {
+    el.addEventListener("click", closeCollectionModal);
+  });
+
+  document.getElementById("confirm-accept").addEventListener("click", async () => {
+    const action = confirmAction;
+    closeConfirmModal();
+    if (typeof action === "function") await action();
+  });
+
+  document.querySelectorAll("[data-close-confirm]").forEach((el) => {
+    el.addEventListener("click", closeConfirmModal);
+  });
 
   collectionsEl.addEventListener("click", async (e) => {
     const t = e.target.closest("button");
@@ -770,12 +861,7 @@
 
     if (t.dataset.renameCol) {
       const col = findCollection(t.dataset.renameCol);
-      if (!col) return;
-      const title = prompt("Rename collection", col.title);
-      if (!title || title.trim() === col.title) return;
-      await withSave(() => {
-        col.title = title.trim();
-      }, `Rename collection to ${title.trim()}`);
+      if (col) openCollectionModal(col);
       return;
     }
 
@@ -791,11 +877,17 @@
     if (t.dataset.deleteCol) {
       const col = findCollection(t.dataset.deleteCol);
       if (!col) return;
-      if (!confirm(`Delete collection “${col.title}” and its products?`)) return;
-      await withSave(() => {
-        state.collections = state.collections.filter((c) => c.id !== col.id);
-        reindex(state.collections);
-      }, `Delete collection ${col.title}`);
+      openConfirmModal({
+        title: "Delete collection",
+        body: `Delete “${col.title}” and all of its products? This can’t be undone.`,
+        confirmLabel: "Delete collection",
+        onConfirm: async () => {
+          await withSave(() => {
+            state.collections = state.collections.filter((c) => c.id !== col.id);
+            reindex(state.collections);
+          }, `Delete collection ${col.title}`);
+        },
+      });
       return;
     }
 
@@ -823,11 +915,19 @@
       const col = findCollection(t.dataset.col);
       const product = findProduct(t.dataset.col, t.dataset.deleteProduct);
       if (!col || !product) return;
-      if (!confirm(`Delete product “${product.title}”?`)) return;
-      await withSave(() => {
-        col.products = col.products.filter((p) => p.id !== product.id);
-        reindex(col.products);
-      }, `Delete product ${product.title}`);
+      openConfirmModal({
+        title: "Delete product",
+        body: `Delete “${product.title}”? This can’t be undone.`,
+        confirmLabel: "Delete product",
+        onConfirm: async () => {
+          await withSave(() => {
+            const latest = findCollection(col.id);
+            if (!latest) return;
+            latest.products = latest.products.filter((p) => p.id !== product.id);
+            reindex(latest.products);
+          }, `Delete product ${product.title}`);
+        },
+      });
     }
   });
 
@@ -919,6 +1019,8 @@
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (cropModal.classList.contains("is-open")) closeCropper();
+    else if (confirmModal.classList.contains("is-open")) closeConfirmModal();
+    else if (collectionModal.classList.contains("is-open")) closeCollectionModal();
     else if (productModal.classList.contains("is-open")) closeProductModal();
   });
 

@@ -95,6 +95,56 @@
       </div>
     </main>
 
+    <!-- Collection create / rename modal -->
+    <div class="modal" id="collection-modal" aria-hidden="true">
+      <div class="modal__backdrop" data-close-collection></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 480px">
+        <button class="modal__close" type="button" data-close-collection aria-label="Close">
+          ×
+        </button>
+        <div style="padding: 1.5rem">
+          <h2 id="collection-modal-title" style="font-family: var(--font-display); margin-top: 0">
+            Collection
+          </h2>
+          <form id="collection-form" class="form-grid">
+            <input type="hidden" id="collection-edit-id" />
+            <div class="form-row">
+              <label for="collection-title">Collection title</label>
+              <input id="collection-title" type="text" required autocomplete="off" />
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="collection-submit">
+                Save collection
+              </button>
+              <button class="btn btn-ghost" type="button" data-close-collection>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm delete modal -->
+    <div class="modal" id="confirm-modal" aria-hidden="true">
+      <div class="modal__backdrop" data-close-confirm></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" style="max-width: 440px">
+        <button class="modal__close" type="button" data-close-confirm aria-label="Close">
+          ×
+        </button>
+        <div style="padding: 1.5rem">
+          <h2 id="confirm-modal-title" style="font-family: var(--font-display); margin-top: 0">
+            Confirm
+          </h2>
+          <p id="confirm-modal-body" style="color: var(--ink-soft); margin: 0 0 1.25rem"></p>
+          <div class="form-actions">
+            <button class="btn btn-danger" type="button" id="confirm-accept">Delete</button>
+            <button class="btn btn-ghost" type="button" data-close-confirm>Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Product editor modal -->
     <div class="modal" id="product-modal" aria-hidden="true">
       <div class="modal__backdrop" data-close-product></div>
