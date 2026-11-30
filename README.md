@@ -6,8 +6,10 @@ Static affiliate collections site hosted on GitHub Pages. No database — produc
 
 ## Live URLs
 
-- Public site: https://big-blue-web-systems.github.io/caprio-collections/
-- Admin: https://big-blue-web-systems.github.io/caprio-collections/admin/
+- Public site: https://capriocollections.com/
+- Admin: https://capriocollections.com/admin/
+
+(GitHub Pages fallback: https://big-blue-web-systems.github.io/caprio-collections/)
 
 ## Admin access
 
