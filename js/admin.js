@@ -24,6 +24,7 @@
   const cropModalTitle = document.getElementById("crop-modal-title");
   const cropModalHint = document.getElementById("crop-modal-hint");
   const logoModePanel = document.getElementById("logo-mode-panel");
+  const cropLogoText = document.getElementById("crop-logo-text");
 
   const CROP_PRESETS = {
     thumb: {
@@ -209,11 +210,25 @@
     cropModal.querySelectorAll('input[name="crop-logo-mode"]').forEach((input) => {
       input.checked = input.value === next;
     });
+    if (cropLogoText) {
+      cropLogoText.value = copyState.navBrand || "";
+    }
+    refreshLogoTextField(next);
+  }
+
+  function refreshLogoTextField(mode) {
+    if (!cropLogoText) return;
+    const next = mode || selectedCropLogoMode();
+    const textEnabled = next === "text" || next === "image-text";
+    cropLogoText.disabled = !textEnabled;
+    cropLogoText.classList.toggle("is-disabled", !textEnabled);
+    cropLogoText.setAttribute("aria-disabled", textEnabled ? "false" : "true");
   }
 
   function refreshLogoApplyState() {
     if (cropMode !== "logo") return;
     const mode = selectedCropLogoMode();
+    refreshLogoTextField(mode);
     const applyBtn = document.getElementById("btn-apply-crop");
     if (mode === "text") {
       applyBtn.disabled = false;
@@ -1163,6 +1178,13 @@
       if (cropMode === "logo") {
         const mode = selectedCropLogoMode();
         copyState.logoMode = mode;
+        if (mode === "text" || mode === "image-text") {
+          const brandText = (cropLogoText?.value || "").trim();
+          if (!brandText) {
+            throw new Error("Enter navbar text for this logo style.");
+          }
+          copyState.navBrand = brandText;
+        }
 
         if (mode === "text") {
           setBanner(cropStatus, "Saving logo style…", "");

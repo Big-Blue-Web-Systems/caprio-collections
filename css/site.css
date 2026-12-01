@@ -827,6 +827,18 @@ mark.search-hit {
   outline-offset: 2px;
 }
 
+.logo-mode-text-row {
+  margin: 0;
+}
+
+.logo-mode-text-row input.is-disabled,
+.logo-mode-text-row input:disabled {
+  opacity: 0.55;
+  background: #e4ebe6;
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
 .landing-preview__seo [data-copy] {
   display: block;
   padding: 0.35rem 0.45rem;
