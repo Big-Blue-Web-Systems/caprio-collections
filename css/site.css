@@ -699,6 +699,26 @@ mark.search-hit {
   color: var(--ink-soft);
 }
 
+.landing-preview__favicon-row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.landing-preview__favicon-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.landing-preview__favicon-img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: white;
+}
+
 .landing-preview__seo [data-copy] {
   display: block;
   padding: 0.35rem 0.45rem;

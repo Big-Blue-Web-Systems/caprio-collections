@@ -16,6 +16,7 @@
     tileAffiliateCta: "Buy Now",
     searchPlaceholder: "Search collections & products",
     heroImage: "",
+    favicon: "",
     detailAffiliateCta: "Shop this pick",
     detailNoDescription: "No description yet.",
   };
@@ -48,6 +49,7 @@
         if (typeof raw[key] === "string") next[key] = raw[key];
       });
       if (typeof raw.heroImage === "string") next.heroImage = raw.heroImage;
+      if (typeof raw.favicon === "string") next.favicon = raw.favicon;
     }
     return next;
   }
@@ -93,18 +95,39 @@
       hero.classList.toggle("has-custom-hero", Boolean(copy.heroImage));
     }
 
+    applyFavicon(copy.favicon);
+
     global.__SITE_COPY__ = copy;
   }
 
-  function applyHeroMedia(el, heroImage) {
+  function applyHeroMedia(el, heroImage, resolvedUrl) {
     const overlay =
       "linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%)";
     const fallback = `${SITE.base}/assets/brand/hero-bg.svg?v=3`;
-    const imageUrl = heroImage ? assetUrl(heroImage) : fallback;
+    const imageUrl =
+      resolvedUrl || (heroImage ? assetUrl(heroImage) : fallback);
     el.style.backgroundImage = `${overlay}, url("${imageUrl}")`;
     el.style.backgroundPosition = "center center";
     el.style.backgroundSize = "cover";
     el.style.backgroundRepeat = "no-repeat";
+  }
+
+  function applyFavicon(faviconPath, resolvedUrl) {
+    const href =
+      resolvedUrl || (faviconPath ? assetUrl(faviconPath) : "");
+    let link = document.querySelector('link[rel="icon"]');
+    if (!href) {
+      if (link) link.remove();
+      return;
+    }
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    const isPng = /\.png($|\?)/i.test(href) || href.startsWith("blob:");
+    link.type = isPng ? "image/png" : "image/jpeg";
+    link.href = href;
   }
 
   global.SiteCopy = {
@@ -114,5 +137,6 @@
     loadCopy,
     applyCopy,
     applyHeroMedia,
+    applyFavicon,
   };
 })(window);

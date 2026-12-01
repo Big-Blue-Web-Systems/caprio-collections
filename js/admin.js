@@ -32,6 +32,9 @@
       outW: 1000,
       outH: 1000,
       wide: false,
+      mime: "image/jpeg",
+      quality: 0.9,
+      ext: "jpg",
     },
     gallery: {
       title: "Frame gallery photo",
@@ -40,6 +43,9 @@
       outW: 1000,
       outH: 1000,
       wide: false,
+      mime: "image/jpeg",
+      quality: 0.9,
+      ext: "jpg",
     },
     hero: {
       title: "Frame hero image",
@@ -48,6 +54,20 @@
       outW: 1920,
       outH: 1080,
       wide: true,
+      mime: "image/jpeg",
+      quality: 0.9,
+      ext: "jpg",
+    },
+    favicon: {
+      title: "Frame favicon",
+      hint: "Drag to reposition. Zoom to frame the square icon browsers show in the tab.",
+      aspectRatio: 1,
+      outW: 512,
+      outH: 512,
+      wide: false,
+      mime: "image/png",
+      quality: undefined,
+      ext: "png",
     },
   };
 
@@ -57,7 +77,7 @@
   let state = { collections: [] };
   let copyState = SiteCopy.normalize(null);
   let cropper = null;
-  let cropMode = null; // 'thumb' | 'gallery' | 'hero'
+  let cropMode = null; // 'thumb' | 'gallery' | 'hero' | 'favicon'
   let cropObjectUrl = null;
   let zoomMin = 0.1;
   let zoomMax = 3;
@@ -165,6 +185,20 @@
           <div class="landing-preview__seo-label">Meta description</div>
           ${editable("metaDescription", "div", "")}
         </div>
+        <div class="landing-preview__favicon-row">
+          <div class="landing-preview__seo-label">Favicon</div>
+          <div class="landing-preview__favicon-tools">
+            <img
+              id="landing-favicon-preview"
+              class="landing-preview__favicon-img"
+              src="${copyState.favicon ? resolveAssetSrc(copyState.favicon) : assetUrl("assets/brand/placeholder.svg")}"
+              alt="Favicon preview"
+            />
+            <button type="button" class="btn btn-secondary btn-sm" data-change-favicon>
+              Change favicon
+            </button>
+          </div>
+        </div>
       </div>
 
       <header class="site-header">
@@ -234,17 +268,17 @@
     const heroMedia = landingPreview.querySelector("[data-hero-media]");
     if (heroMedia) {
       const heroPath = copyState.heroImage || "";
-      if (heroPath && localAssetUrls.has(heroPath)) {
-        const overlay =
-          "linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%)";
-        heroMedia.style.backgroundImage = `${overlay}, url("${localAssetUrls.get(heroPath)}")`;
-        heroMedia.style.backgroundPosition = "center center";
-        heroMedia.style.backgroundSize = "cover";
-        heroMedia.style.backgroundRepeat = "no-repeat";
-      } else {
-        SiteCopy.applyHeroMedia(heroMedia, heroPath);
-      }
+      SiteCopy.applyHeroMedia(
+        heroMedia,
+        heroPath,
+        heroPath ? localAssetUrls.get(heroPath) : ""
+      );
     }
+
+    SiteCopy.applyFavicon(
+      copyState.favicon || "",
+      copyState.favicon ? localAssetUrls.get(copyState.favicon) : ""
+    );
   }
 
   function scheduleCopySave() {
@@ -297,6 +331,12 @@
     if (heroBtn) {
       e.preventDefault();
       openCropper("hero");
+      return;
+    }
+    const faviconBtn = e.target.closest("[data-change-favicon]");
+    if (faviconBtn) {
+      e.preventDefault();
+      openCropper("favicon");
       return;
     }
     const link = e.target.closest("a");
@@ -1037,21 +1077,29 @@
       });
       if (!canvas) throw new Error("Could not create cropped image");
 
+      const mime = preset.mime || "image/jpeg";
       const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, "image/jpeg", 0.9)
+        canvas.toBlob(resolve, mime, preset.quality)
       );
       if (!blob) throw new Error("Could not create cropped image");
 
-      if (cropMode === "hero") {
-        const filename = `hero-${Date.now()}.jpg`;
+      if (cropMode === "hero" || cropMode === "favicon") {
+        const ext = preset.ext || "jpg";
+        const filename = `${cropMode}-${Date.now()}.${ext}`;
         const path = `assets/brand/${filename}`;
-        await GitHub.uploadBlob(path, blob, `Upload hero ${filename}`);
+        await GitHub.uploadBlob(path, blob, `Upload ${filename}`);
         rememberLocalAsset(path, blob);
-        copyState.heroImage = path;
+        if (cropMode === "hero") {
+          copyState.heroImage = path;
+          setBanner(appStatus, "Hero image updated.", "ok");
+          setBanner(cropStatus, "Hero image saved.", "ok");
+        } else {
+          copyState.favicon = path;
+          setBanner(appStatus, "Favicon updated.", "ok");
+          setBanner(cropStatus, "Favicon saved.", "ok");
+        }
         await saveCopy();
         renderLandingPreview();
-        setBanner(appStatus, "Hero image updated.", "ok");
-        setBanner(cropStatus, "Hero image saved.", "ok");
         closeCropper();
         return;
       }
@@ -1064,8 +1112,8 @@
 
       const filename =
         cropMode === "thumb"
-          ? `thumb-${Date.now()}.jpg`
-          : `gallery-${Date.now()}.jpg`;
+          ? `thumb-${Date.now()}.${preset.ext || "jpg"}`
+          : `gallery-${Date.now()}.${preset.ext || "jpg"}`;
       const path = `assets/products/${productId}/${filename}`;
 
       setBanner(appStatus, "Uploading image…", "");
@@ -1394,7 +1442,9 @@
       console.error(err);
       const nice = friendlyError(err);
       setBanner(cropStatus, nice, "error");
-      if (cropMode !== "hero") setBanner(productModalStatus(), nice, "error");
+      if (cropMode !== "hero" && cropMode !== "favicon") {
+        setBanner(productModalStatus(), nice, "error");
+      }
       setBanner(appStatus, nice, "error");
     });
   });
