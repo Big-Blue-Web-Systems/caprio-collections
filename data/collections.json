@@ -67,6 +67,13 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "col_mx40c7bb_5sz3kc",
+      "title": "Cleaning Supplies",
+      "archived": false,
+      "order": 2,
+      "products": []
     }
   ]
 }
