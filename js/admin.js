@@ -32,6 +32,7 @@
       outW: 1000,
       outH: 1000,
       wide: false,
+      frameClass: "",
       mime: "image/jpeg",
       quality: 0.9,
       ext: "jpg",
@@ -43,6 +44,7 @@
       outW: 1000,
       outH: 1000,
       wide: false,
+      frameClass: "",
       mime: "image/jpeg",
       quality: 0.9,
       ext: "jpg",
@@ -54,6 +56,7 @@
       outW: 1920,
       outH: 1080,
       wide: true,
+      frameClass: "is-wide",
       mime: "image/jpeg",
       quality: 0.9,
       ext: "jpg",
@@ -65,6 +68,19 @@
       outW: 512,
       outH: 512,
       wide: false,
+      frameClass: "",
+      mime: "image/png",
+      quality: undefined,
+      ext: "png",
+    },
+    logo: {
+      title: "Frame logo",
+      hint: "Drag to reposition. Zoom to frame the navbar logo. PNG keeps transparency.",
+      aspectRatio: 3 / 1,
+      outW: 720,
+      outH: 240,
+      wide: true,
+      frameClass: "is-logo",
       mime: "image/png",
       quality: undefined,
       ext: "png",
@@ -77,7 +93,7 @@
   let state = { collections: [] };
   let copyState = SiteCopy.normalize(null);
   let cropper = null;
-  let cropMode = null; // 'thumb' | 'gallery' | 'hero' | 'favicon'
+  let cropMode = null; // 'thumb' | 'gallery' | 'hero' | 'favicon' | 'logo'
   let cropObjectUrl = null;
   let zoomMin = 0.1;
   let zoomMax = 3;
@@ -199,11 +215,42 @@
             </button>
           </div>
         </div>
+        <div class="landing-preview__logo-row">
+          <div class="landing-preview__seo-label">Navbar logo</div>
+          <div class="landing-preview__logo-modes" role="radiogroup" aria-label="Logo display mode">
+            <label class="landing-preview__logo-mode">
+              <input type="radio" name="logo-mode" value="text" ${copyState.logoMode === "text" ? "checked" : ""} />
+              Text only
+            </label>
+            <label class="landing-preview__logo-mode">
+              <input type="radio" name="logo-mode" value="image" ${copyState.logoMode === "image" ? "checked" : ""} />
+              Image only
+            </label>
+            <label class="landing-preview__logo-mode">
+              <input type="radio" name="logo-mode" value="image-text" ${copyState.logoMode === "image-text" ? "checked" : ""} />
+              Image + text
+            </label>
+          </div>
+          <div class="landing-preview__favicon-tools">
+            <img
+              id="landing-logo-preview"
+              class="landing-preview__logo-img"
+              src="${copyState.logoImage ? resolveAssetSrc(copyState.logoImage) : assetUrl("assets/brand/placeholder.svg")}"
+              alt="Logo preview"
+            />
+            <button type="button" class="btn btn-secondary btn-sm" data-change-logo>
+              Upload logo
+            </button>
+          </div>
+        </div>
       </div>
 
       <header class="site-header">
         <div class="site-header__inner">
-          ${editable("navBrand", "a", "brand", 'href="#"')}
+          <a class="brand" href="#" data-site-brand data-logo-mode="${escapeHtml(copyState.logoMode || "text")}">
+            <img class="brand__logo" data-brand-logo alt="" hidden />
+            ${editable("navBrand", "span", "brand__text", 'data-brand-text')}
+          </a>
           ${editable("navBrowse", "a", "nav-link", 'href="#"')}
         </div>
       </header>
@@ -279,6 +326,10 @@
       copyState.favicon || "",
       copyState.favicon ? localAssetUrls.get(copyState.favicon) : ""
     );
+    SiteCopy.applyBrand(
+      copyState,
+      copyState.logoImage ? localAssetUrls.get(copyState.logoImage) : ""
+    );
   }
 
   function scheduleCopySave() {
@@ -339,6 +390,12 @@
       openCropper("favicon");
       return;
     }
+    const logoBtn = e.target.closest("[data-change-logo]");
+    if (logoBtn) {
+      e.preventDefault();
+      openCropper("logo");
+      return;
+    }
     const link = e.target.closest("a");
     if (link) e.preventDefault();
     const toggle = e.target.closest(".collection__toggle");
@@ -361,12 +418,30 @@
     }
   });
 
+  landingPreview.addEventListener("change", (e) => {
+    const modeInput = e.target.closest('input[name="logo-mode"]');
+    if (!modeInput) return;
+    copyState.logoMode = modeInput.value;
+    copyStatusChip.textContent = "Unsaved";
+    SiteCopy.applyBrand(
+      copyState,
+      copyState.logoImage ? localAssetUrls.get(copyState.logoImage) : ""
+    );
+    scheduleCopySave();
+  });
+
   landingPreview.addEventListener("input", (e) => {
     const field = e.target.closest("[data-copy][contenteditable='true']");
     if (!field) return;
     const key = field.getAttribute("data-copy");
     copyState[key] = field.textContent || "";
     copyStatusChip.textContent = "Unsaved";
+    if (key === "navBrand") {
+      SiteCopy.applyBrand(
+        copyState,
+        copyState.logoImage ? localAssetUrls.get(copyState.logoImage) : ""
+      );
+    }
   });
 
   landingPreview.addEventListener("focusout", (e) => {
@@ -912,7 +987,8 @@
     destroyCropper();
     cropImage.removeAttribute("src");
     cropStage.classList.remove("has-image");
-    cropPreviewFrame.classList.toggle("is-wide", preset.wide);
+    cropPreviewFrame.classList.remove("is-wide", "is-logo");
+    if (preset.frameClass) cropPreviewFrame.classList.add(preset.frameClass);
     cropModalTitle.textContent = preset.title;
     cropModalHint.textContent = preset.hint;
     const previewW = preset.wide ? 400 : 320;
@@ -1083,7 +1159,11 @@
       );
       if (!blob) throw new Error("Could not create cropped image");
 
-      if (cropMode === "hero" || cropMode === "favicon") {
+      if (
+        cropMode === "hero" ||
+        cropMode === "favicon" ||
+        cropMode === "logo"
+      ) {
         const ext = preset.ext || "jpg";
         const filename = `${cropMode}-${Date.now()}.${ext}`;
         const path = `assets/brand/${filename}`;
@@ -1093,10 +1173,15 @@
           copyState.heroImage = path;
           setBanner(appStatus, "Hero image updated.", "ok");
           setBanner(cropStatus, "Hero image saved.", "ok");
-        } else {
+        } else if (cropMode === "favicon") {
           copyState.favicon = path;
           setBanner(appStatus, "Favicon updated.", "ok");
           setBanner(cropStatus, "Favicon saved.", "ok");
+        } else {
+          copyState.logoImage = path;
+          if (copyState.logoMode === "text") copyState.logoMode = "image-text";
+          setBanner(appStatus, "Logo updated.", "ok");
+          setBanner(cropStatus, "Logo saved.", "ok");
         }
         await saveCopy();
         renderLandingPreview();
@@ -1442,7 +1527,11 @@
       console.error(err);
       const nice = friendlyError(err);
       setBanner(cropStatus, nice, "error");
-      if (cropMode !== "hero" && cropMode !== "favicon") {
+      if (
+        cropMode !== "hero" &&
+        cropMode !== "favicon" &&
+        cropMode !== "logo"
+      ) {
         setBanner(productModalStatus(), nice, "error");
       }
       setBanner(appStatus, nice, "error");

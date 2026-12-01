@@ -77,12 +77,32 @@ select {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
+  min-width: 0;
+}
+
+.brand__logo {
+  height: 36px;
+  width: auto;
+  max-width: min(180px, 42vw);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand__text {
+  min-width: 0;
+}
+
+.brand[data-logo-mode="image"] {
+  gap: 0;
 }
 
 .nav-link {
@@ -719,6 +739,36 @@ mark.search-hit {
   background: white;
 }
 
+.landing-preview__logo-row {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.landing-preview__logo-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+}
+
+.landing-preview__logo-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.landing-preview__logo-img {
+  width: 96px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 0.15rem 0.35rem;
+}
+
 .landing-preview__seo [data-copy] {
   display: block;
   padding: 0.35rem 0.45rem;
@@ -1115,6 +1165,10 @@ mark.search-hit {
 
 .crop-preview-frame.is-wide {
   aspect-ratio: 16 / 9;
+}
+
+.crop-preview-frame.is-logo {
+  aspect-ratio: 3 / 1;
 }
 
 .crop-preview-frame canvas {

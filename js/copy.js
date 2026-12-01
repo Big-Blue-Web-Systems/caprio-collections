@@ -17,9 +17,13 @@
     searchPlaceholder: "Search collections & products",
     heroImage: "",
     favicon: "",
+    logoImage: "",
+    logoMode: "text",
     detailAffiliateCta: "Shop this pick",
     detailNoDescription: "No description yet.",
   };
+
+  const LOGO_MODES = ["text", "image", "image-text"];
 
   const FIELD_META = [
     { key: "documentTitle", label: "Browser tab title", type: "text" },
@@ -50,6 +54,8 @@
       });
       if (typeof raw.heroImage === "string") next.heroImage = raw.heroImage;
       if (typeof raw.favicon === "string") next.favicon = raw.favicon;
+      if (typeof raw.logoImage === "string") next.logoImage = raw.logoImage;
+      if (LOGO_MODES.includes(raw.logoMode)) next.logoMode = raw.logoMode;
     }
     return next;
   }
@@ -74,6 +80,8 @@
     document.querySelectorAll("[data-copy]").forEach((el) => {
       const key = el.getAttribute("data-copy");
       if (!key || !(key in copy)) return;
+      // Brand text is applied via applyBrand so image/text modes stay in sync
+      if (key === "navBrand" && el.closest("[data-site-brand]")) return;
       el.textContent = copy[key];
     });
 
@@ -96,6 +104,7 @@
     }
 
     applyFavicon(copy.favicon);
+    applyBrand(copy);
 
     global.__SITE_COPY__ = copy;
   }
@@ -130,13 +139,53 @@
     link.href = href;
   }
 
+  function applyBrand(copy, resolvedLogoUrl) {
+    const mode = LOGO_MODES.includes(copy.logoMode) ? copy.logoMode : "text";
+    const logoSrc =
+      resolvedLogoUrl ||
+      (copy.logoImage ? assetUrl(copy.logoImage) : "");
+    const canShowImage =
+      Boolean(logoSrc) && (mode === "image" || mode === "image-text");
+    const showText = mode === "text" || mode === "image-text" || !canShowImage;
+    const effectiveMode = canShowImage
+      ? showText
+        ? "image-text"
+        : "image"
+      : "text";
+
+    document.querySelectorAll("[data-site-brand]").forEach((el) => {
+      el.dataset.logoMode = effectiveMode;
+      const img = el.querySelector("[data-brand-logo]");
+      const text = el.querySelector("[data-brand-text]");
+      if (img) {
+        if (canShowImage) {
+          img.src = logoSrc;
+          img.alt = copy.navBrand || "Logo";
+          img.hidden = false;
+        } else {
+          img.removeAttribute("src");
+          img.alt = "";
+          img.hidden = true;
+        }
+      }
+      if (text) {
+        if (document.activeElement !== text) {
+          text.textContent = copy.navBrand || "";
+        }
+        text.hidden = !showText;
+      }
+    });
+  }
+
   global.SiteCopy = {
     DEFAULT_COPY,
     FIELD_META,
+    LOGO_MODES,
     normalize,
     loadCopy,
     applyCopy,
     applyHeroMedia,
     applyFavicon,
+    applyBrand,
   };
 })(window);
