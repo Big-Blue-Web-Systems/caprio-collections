@@ -97,6 +97,7 @@
   let cropper = null;
   let cropMode = null; // 'thumb' | 'gallery' | 'hero' | 'favicon' | 'logo'
   let cropObjectUrl = null;
+  let cropReplaceGalleryIndex = null;
   let zoomMin = 0.1;
   let zoomMax = 3;
   let zoomSyncing = false;
@@ -977,11 +978,23 @@
       .map(
         (src, i) => `
         <div style="position:relative;width:72px;height:72px">
-          <img src="${resolveAssetSrc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" />
+          <button type="button" data-edit-gallery="${i}" title="Adjust crop" style="display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:8px;overflow:hidden">
+            <img src="${resolveAssetSrc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none" />
+          </button>
           <button type="button" data-remove-gallery="${i}" class="btn btn-danger btn-sm" style="position:absolute;top:-6px;right:-6px;padding:0.15rem 0.4rem">×</button>
         </div>`
       )
       .join("");
+  }
+
+  function existingCropPath(mode) {
+    if (mode === "hero") return copyState.heroImage || "";
+    if (mode === "favicon") return copyState.favicon || "";
+    if (mode === "logo") return copyState.logoImage || "";
+    if (mode === "thumb") {
+      return document.getElementById("product-thumbnail").value.trim();
+    }
+    return "";
   }
 
   function cropPreset() {
@@ -1003,8 +1016,11 @@
     if (!on) cropZoomRange.value = "0";
   }
 
-  function openCropper(mode) {
+  function openCropper(mode, opts = {}) {
     cropMode = mode;
+    cropReplaceGalleryIndex = Number.isInteger(opts.galleryIndex)
+      ? opts.galleryIndex
+      : null;
     const preset = cropPreset();
     destroyCropper();
     cropImage.removeAttribute("src");
@@ -1030,7 +1046,18 @@
     cropModal.classList.add("is-open");
     cropModal.setAttribute("aria-hidden", "false");
     cropFile.value = "";
-    if (!isLogo) cropFile.click();
+
+    const existing =
+      opts.path ||
+      (cropReplaceGalleryIndex != null
+        ? galleryDraft[cropReplaceGalleryIndex] || ""
+        : existingCropPath(mode));
+
+    if (existing) {
+      loadCropFromPath(existing);
+    } else if (!isLogo) {
+      cropFile.click();
+    }
   }
 
   function destroyCropper() {
@@ -1060,6 +1087,7 @@
     cropModal.classList.remove("is-open");
     cropModal.setAttribute("aria-hidden", "true");
     cropMode = null;
+    cropReplaceGalleryIndex = null;
   }
 
   function syncZoomSlider() {
@@ -1095,6 +1123,43 @@
     ctx.drawImage(canvas, 0, 0, w, h);
   }
 
+  function initCropperOnImage() {
+    const preset = cropPreset();
+    cropper = new Cropper(cropImage, {
+      aspectRatio: preset.aspectRatio,
+      viewMode: 1,
+      dragMode: "move",
+      autoCropArea: 1,
+      restore: false,
+      guides: true,
+      center: false,
+      highlight: true,
+      background: false,
+      modal: true,
+      cropBoxMovable: false,
+      cropBoxResizable: false,
+      toggleDragModeOnDblclick: false,
+      responsive: true,
+      ready() {
+        const imageData = cropper.getImageData();
+        zoomMin = imageData.width / imageData.naturalWidth;
+        zoomMax = Math.max(zoomMin * 4, zoomMin + 0.35);
+        setCropZoomEnabled(true);
+        syncZoomSlider();
+        updateLivePreview();
+        if (cropMode === "logo") refreshLogoApplyState();
+        else document.getElementById("btn-apply-crop").disabled = false;
+      },
+      crop() {
+        updateLivePreview();
+      },
+      zoom() {
+        syncZoomSlider();
+        updateLivePreview();
+      },
+    });
+  }
+
   function loadCropFile(file) {
     if (!file || !cropMode) return;
     if (!file.type.startsWith("image/")) {
@@ -1102,46 +1167,13 @@
       return;
     }
 
-    const preset = cropPreset();
     destroyCropper();
     cropObjectUrl = URL.createObjectURL(file);
     cropStage.classList.add("has-image");
     setBanner(cropStatus, "", "");
 
     cropImage.onload = () => {
-      cropper = new Cropper(cropImage, {
-        aspectRatio: preset.aspectRatio,
-        viewMode: 1,
-        dragMode: "move",
-        autoCropArea: 1,
-        restore: false,
-        guides: true,
-        center: false,
-        highlight: true,
-        background: false,
-        modal: true,
-        cropBoxMovable: false,
-        cropBoxResizable: false,
-        toggleDragModeOnDblclick: false,
-        responsive: true,
-        ready() {
-          const imageData = cropper.getImageData();
-          zoomMin = imageData.width / imageData.naturalWidth;
-          zoomMax = Math.max(zoomMin * 4, zoomMin + 0.35);
-          setCropZoomEnabled(true);
-          syncZoomSlider();
-          updateLivePreview();
-          if (cropMode === "logo") refreshLogoApplyState();
-          else document.getElementById("btn-apply-crop").disabled = false;
-        },
-        crop() {
-          updateLivePreview();
-        },
-        zoom() {
-          syncZoomSlider();
-          updateLivePreview();
-        },
-      });
+      initCropperOnImage();
     };
     cropImage.onerror = () => {
       setBanner(cropStatus, "Could not load that image.", "error");
@@ -1149,6 +1181,38 @@
       setCropZoomEnabled(false);
     };
     cropImage.src = cropObjectUrl;
+  }
+
+  async function loadCropFromPath(path) {
+    if (!path || !cropMode) return;
+    setBanner(cropStatus, "Loading current image…", "");
+    try {
+      let blob;
+      const local = localAssetUrls.get(path);
+      if (local) {
+        const res = await fetch(local);
+        if (!res.ok) throw new Error("Could not load current image.");
+        blob = await res.blob();
+      } else {
+        const res = await fetch(`${assetUrl(path)}?t=${Date.now()}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error("Could not load current image yet. Try Choose photo, or wait for Pages to finish deploying.");
+        blob = await res.blob();
+      }
+      const name = path.split("/").pop() || "image.jpg";
+      const type = blob.type || (/\.png$/i.test(name) ? "image/png" : "image/jpeg");
+      loadCropFile(new File([blob], name, { type }));
+      setBanner(
+        cropStatus,
+        "Current image loaded — reposition or zoom, then Apply & save. Use Choose photo to replace the source.",
+        "ok"
+      );
+    } catch (err) {
+      console.error(err);
+      setBanner(cropStatus, friendlyError(err), "error");
+      if (cropMode === "logo") refreshLogoApplyState();
+    }
   }
 
   function zoomByStep(dir) {
@@ -1282,6 +1346,10 @@
       if (cropMode === "thumb") {
         document.getElementById("product-thumbnail").value = path;
         document.getElementById("product-thumb-preview").src = localUrl;
+      } else if (cropReplaceGalleryIndex != null) {
+        galleryDraft[cropReplaceGalleryIndex] = path;
+        cropReplaceGalleryIndex = null;
+        renderGalleryDraft();
       } else {
         galleryDraft.push(path);
         renderGalleryDraft();
@@ -1575,10 +1643,20 @@
   });
 
   document.getElementById("gallery-list").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-remove-gallery]");
-    if (!btn) return;
-    galleryDraft.splice(Number(btn.dataset.removeGallery), 1);
-    renderGalleryDraft();
+    const removeBtn = e.target.closest("[data-remove-gallery]");
+    if (removeBtn) {
+      galleryDraft.splice(Number(removeBtn.dataset.removeGallery), 1);
+      renderGalleryDraft();
+      return;
+    }
+    const editBtn = e.target.closest("[data-edit-gallery]");
+    if (editBtn) {
+      const index = Number(editBtn.dataset.editGallery);
+      openCropper("gallery", {
+        galleryIndex: index,
+        path: galleryDraft[index],
+      });
+    }
   });
 
   document
