@@ -26,6 +26,13 @@
   const logoModePanel = document.getElementById("logo-mode-panel");
   const cropLogoText = document.getElementById("crop-logo-text");
 
+  const DEFAULT_BRAND = {
+    hero: "assets/brand/hero-bg.svg",
+    favicon: "assets/brand/placeholder.svg",
+    logo: "assets/brand/caprio-logo.png",
+    product: "assets/brand/placeholder.svg",
+  };
+
   const CROP_PRESETS = {
     thumb: {
       title: "Frame product thumbnail",
@@ -38,6 +45,7 @@
       mime: "image/jpeg",
       quality: 0.9,
       ext: "jpg",
+      defaultPath: DEFAULT_BRAND.product,
     },
     gallery: {
       title: "Frame gallery photo",
@@ -50,6 +58,7 @@
       mime: "image/jpeg",
       quality: 0.9,
       ext: "jpg",
+      defaultPath: DEFAULT_BRAND.product,
     },
     hero: {
       title: "Frame hero image",
@@ -62,6 +71,7 @@
       mime: "image/jpeg",
       quality: 0.9,
       ext: "jpg",
+      defaultPath: DEFAULT_BRAND.hero,
     },
     favicon: {
       title: "Frame favicon",
@@ -74,6 +84,7 @@
       mime: "image/png",
       quality: undefined,
       ext: "png",
+      defaultPath: DEFAULT_BRAND.favicon,
     },
     logo: {
       title: "Change logo",
@@ -87,6 +98,7 @@
       mime: "image/png",
       quality: undefined,
       ext: "png",
+      defaultPath: DEFAULT_BRAND.logo,
     },
   };
 
@@ -100,6 +112,7 @@
   let cropObjectUrl = null;
   let cropReplaceGalleryIndex = null;
   let pendingLogoSourceBlob = null;
+  let cropShowingDefault = false;
   let zoomMin = 0.1;
   let zoomMax = 3;
   let zoomSyncing = false;
@@ -1004,6 +1017,25 @@
     return CROP_PRESETS[cropMode] || CROP_PRESETS.thumb;
   }
 
+  function hasCustomCropImage(mode = cropMode) {
+    if (!mode) return false;
+    if (mode === "gallery") {
+      return (
+        cropReplaceGalleryIndex != null &&
+        Boolean(galleryDraft[cropReplaceGalleryIndex])
+      );
+    }
+    return Boolean(existingCropPath(mode));
+  }
+
+  function refreshRestoreDefaultState() {
+    const btn = document.getElementById("btn-restore-default");
+    if (!btn) return;
+    // Available whenever the modal isn't already showing the stock default
+    btn.disabled = Boolean(cropShowingDefault) && !hasCustomCropImage();
+    btn.hidden = false;
+  }
+
   function clearCropPreview() {
     if (!cropPreviewCanvas) return;
     const ctx = cropPreviewCanvas.getContext("2d");
@@ -1022,6 +1054,7 @@
   function openCropper(mode, opts = {}) {
     cropMode = mode;
     pendingLogoSourceBlob = null;
+    cropShowingDefault = false;
     cropReplaceGalleryIndex = Number.isInteger(opts.galleryIndex)
       ? opts.galleryIndex
       : null;
@@ -1055,6 +1088,7 @@
     cropModal.classList.add("is-open");
     cropModal.setAttribute("aria-hidden", "false");
     cropFile.value = "";
+    refreshRestoreDefaultState();
 
     const existing =
       opts.path ||
@@ -1063,7 +1097,18 @@
         : existingCropPath(mode));
 
     if (existing) {
+      cropShowingDefault = false;
       loadCropFromPath(existing);
+    } else if (preset.defaultPath) {
+      cropShowingDefault = true;
+      loadCropFromPath(preset.defaultPath).then(() => {
+        setBanner(
+          cropStatus,
+          "Default image loaded. Choose a photo to replace it, or keep browsing with Restore Default Image after uploads.",
+          ""
+        );
+        refreshRestoreDefaultState();
+      });
     } else if (!isLogo) {
       cropFile.click();
     }
@@ -1098,6 +1143,7 @@
     cropMode = null;
     cropReplaceGalleryIndex = null;
     pendingLogoSourceBlob = null;
+    cropShowingDefault = false;
   }
 
   function syncZoomSlider() {
@@ -1192,24 +1238,26 @@
     });
   }
 
-  function loadCropFile(file) {
+  function loadCropFile(file, { fromDefault = false } = {}) {
     if (!file || !cropMode) return;
     if (!file.type.startsWith("image/")) {
       setBanner(cropStatus, "Please choose an image file.", "error");
       return;
     }
 
+    cropShowingDefault = Boolean(fromDefault);
     if (cropMode === "logo") {
-      pendingLogoSourceBlob = file;
+      pendingLogoSourceBlob = fromDefault ? null : file;
     }
 
     destroyCropper();
     cropObjectUrl = URL.createObjectURL(file);
     cropStage.classList.add("has-image");
-    setBanner(cropStatus, "", "");
+    if (!fromDefault) setBanner(cropStatus, "", "");
 
     cropImage.onload = () => {
       initCropperOnImage();
+      refreshRestoreDefaultState();
     };
     cropImage.onerror = () => {
       setBanner(cropStatus, "Could not load that image.", "error");
@@ -1221,7 +1269,13 @@
 
   async function loadCropFromPath(path) {
     if (!path || !cropMode) return;
-    setBanner(cropStatus, "Loading current image…", "");
+    const preset = cropPreset();
+    const isDefault = path === preset.defaultPath;
+    setBanner(
+      cropStatus,
+      isDefault ? "Loading default image…" : "Loading current image…",
+      ""
+    );
     try {
       let blob;
       const local = localAssetUrls.get(path);
@@ -1233,21 +1287,102 @@
         const res = await fetch(`${assetUrl(path)}?t=${Date.now()}`, {
           cache: "no-store",
         });
-        if (!res.ok) throw new Error("Could not load current image yet. Try Choose photo, or wait for Pages to finish deploying.");
+        if (!res.ok) {
+          throw new Error(
+            "Could not load current image yet. Try Choose photo, or wait for Pages to finish deploying."
+          );
+        }
         blob = await res.blob();
       }
       const name = path.split("/").pop() || "image.jpg";
-      const type = blob.type || (/\.png$/i.test(name) ? "image/png" : "image/jpeg");
-      loadCropFile(new File([blob], name, { type }));
-      setBanner(
-        cropStatus,
-        "Current image loaded — reposition or zoom, then Apply & save. Use Choose photo to replace the source.",
-        "ok"
-      );
+      const type =
+        blob.type ||
+        (/\.svg$/i.test(name)
+          ? "image/svg+xml"
+          : /\.png$/i.test(name)
+            ? "image/png"
+            : "image/jpeg");
+      loadCropFile(new File([blob], name, { type }), { fromDefault: isDefault });
+      if (!isDefault) {
+        setBanner(
+          cropStatus,
+          "Current image loaded — reposition or zoom, then Apply & save. Use Choose photo to replace the source.",
+          "ok"
+        );
+      }
+      refreshRestoreDefaultState();
     } catch (err) {
       console.error(err);
       setBanner(cropStatus, friendlyError(err), "error");
       if (cropMode === "logo") refreshLogoApplyState();
+      refreshRestoreDefaultState();
+    }
+  }
+
+  async function restoreDefaultImage() {
+    if (!cropMode) return;
+    requireToken();
+    const preset = cropPreset();
+    const restoreBtn = document.getElementById("btn-restore-default");
+    const applyBtn = document.getElementById("btn-apply-crop");
+    restoreBtn.disabled = true;
+    applyBtn.disabled = true;
+    setBanner(cropStatus, "Restoring default image…", "");
+
+    try {
+      if (cropMode === "hero") {
+        copyState.heroImage = "";
+        await saveCopy();
+        renderLandingPreview();
+        setBanner(appStatus, "Hero restored to default.", "ok");
+      } else if (cropMode === "favicon") {
+        copyState.favicon = "";
+        await saveCopy();
+        renderLandingPreview();
+        setBanner(appStatus, "Favicon restored to default.", "ok");
+      } else if (cropMode === "logo") {
+        copyState.logoImage = "";
+        copyState.logoSource = "";
+        copyState.logoMode = "text";
+        pendingLogoSourceBlob = null;
+        await saveCopy();
+        renderLandingPreview();
+        setBanner(appStatus, "Logo restored to default text brand.", "ok");
+      } else if (cropMode === "thumb") {
+        document.getElementById("product-thumbnail").value = "";
+        document.getElementById("product-thumb-preview").src = productThumbSrc("");
+        setBanner(productModalStatus(), "Thumbnail restored to default.", "ok");
+        setBanner(appStatus, "Thumbnail restored to default.", "ok");
+      } else if (cropMode === "gallery") {
+        if (cropReplaceGalleryIndex != null) {
+          galleryDraft.splice(cropReplaceGalleryIndex, 1);
+          cropReplaceGalleryIndex = null;
+          renderGalleryDraft();
+          setBanner(productModalStatus(), "Gallery image removed.", "ok");
+          setBanner(appStatus, "Gallery image restored (removed custom photo).", "ok");
+          closeCropper();
+          return;
+        }
+      }
+
+      if (preset.defaultPath) {
+        cropShowingDefault = true;
+        await loadCropFromPath(preset.defaultPath);
+        if (cropMode === "logo") {
+          syncCropLogoMode("text");
+          refreshLogoApplyState();
+        }
+        setBanner(cropStatus, "Default image restored.", "ok");
+      } else {
+        closeCropper();
+      }
+      refreshRestoreDefaultState();
+    } catch (err) {
+      console.error(err);
+      setBanner(cropStatus, friendlyError(err), "error");
+      refreshRestoreDefaultState();
+      applyBtn.disabled = false;
+      applyBtn.textContent = "Apply & save";
     }
   }
 
@@ -1729,6 +1864,12 @@
   });
   cropFile.addEventListener("change", () => {
     if (cropFile.files?.[0]) loadCropFile(cropFile.files[0]);
+  });
+  document.getElementById("btn-restore-default").addEventListener("click", () => {
+    restoreDefaultImage().catch((err) => {
+      console.error(err);
+      setBanner(cropStatus, friendlyError(err), "error");
+    });
   });
   document.getElementById("btn-apply-crop").addEventListener("click", () => {
     applyCrop().catch((err) => {
