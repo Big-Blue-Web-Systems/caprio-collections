@@ -74,8 +74,8 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.35rem 0;
-  min-height: 3.6rem;
+  padding: 0.2rem 0;
+  min-height: 3.5rem;
 }
 
 .brand {
@@ -90,11 +90,13 @@ select {
   text-decoration: none;
   min-width: 0;
   max-width: calc(100% - 5.5rem);
+  height: 3.1rem;
 }
 
 .brand__logo {
-  height: 2.9rem;
+  height: 100%;
   width: auto;
+  max-height: 100%;
   max-width: none;
   object-fit: contain;
   object-position: left center;
@@ -111,7 +113,7 @@ select {
 
 .brand[data-logo-mode="image"] .brand__logo,
 .brand[data-logo-mode="image-text"] .brand__logo {
-  height: 2.9rem;
+  height: 100%;
 }
 
 .nav-link {
@@ -1250,6 +1252,11 @@ mark.search-hit {
 
 .crop-preview-frame.is-logo {
   aspect-ratio: 3 / 1;
+}
+
+.crop-preview-frame.is-free {
+  aspect-ratio: auto;
+  min-height: 120px;
 }
 
 .crop-preview-frame canvas {

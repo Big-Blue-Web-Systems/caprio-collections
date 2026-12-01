@@ -77,12 +77,13 @@
     },
     logo: {
       title: "Change logo",
-      hint: "Pick a display style, then upload and frame the logo if you want an image.",
-      aspectRatio: 3 / 1,
-      outW: 720,
-      outH: 240,
-      wide: true,
-      frameClass: "is-logo",
+      hint: "Pick a style, then drag the crop edges/corners to frame just the logo. It will auto-scale to navbar height.",
+      aspectRatio: NaN,
+      outMaxW: 2000,
+      outMaxH: 800,
+      wide: false,
+      freeCrop: true,
+      frameClass: "is-free",
       mime: "image/png",
       quality: undefined,
       ext: "png",
@@ -1025,14 +1026,19 @@
     destroyCropper();
     cropImage.removeAttribute("src");
     cropStage.classList.remove("has-image");
-    cropPreviewFrame.classList.remove("is-wide", "is-logo");
+    cropPreviewFrame.classList.remove("is-wide", "is-logo", "is-free");
     if (preset.frameClass) cropPreviewFrame.classList.add(preset.frameClass);
     cropModalTitle.textContent = preset.title;
     cropModalHint.textContent = preset.hint;
     const previewW = preset.wide ? 400 : 320;
-    const previewH = Math.round(previewW / preset.aspectRatio);
+    const previewH = preset.freeCrop
+      ? 180
+      : Math.round(previewW / preset.aspectRatio);
     cropPreviewCanvas.width = previewW;
     cropPreviewCanvas.height = previewH;
+    cropPreviewFrame.style.aspectRatio = preset.freeCrop
+      ? "16 / 9"
+      : "";
     clearCropPreview();
     setCropZoomEnabled(false);
     document.getElementById("btn-apply-crop").disabled = true;
@@ -1105,8 +1111,27 @@
   function updateLivePreview() {
     if (!cropper || !cropMode) return;
     const preset = cropPreset();
-    const w = cropPreviewCanvas.width;
-    const h = cropPreviewCanvas.height || Math.round(w / preset.aspectRatio);
+    const data = cropper.getData(true);
+    const cropW = Math.max(1, data.width || 1);
+    const cropH = Math.max(1, data.height || 1);
+    const maxW = preset.wide ? 400 : 320;
+    let w = maxW;
+    let h = preset.freeCrop
+      ? Math.round((maxW * cropH) / cropW)
+      : cropPreviewCanvas.height || Math.round(maxW / preset.aspectRatio);
+    if (preset.freeCrop) {
+      const maxH = 220;
+      if (h > maxH) {
+        h = maxH;
+        w = Math.round((maxH * cropW) / cropH);
+      }
+      cropPreviewCanvas.width = w;
+      cropPreviewCanvas.height = h;
+      cropPreviewFrame.style.aspectRatio = `${cropW} / ${cropH}`;
+    } else {
+      w = cropPreviewCanvas.width;
+      h = cropPreviewCanvas.height || Math.round(w / preset.aspectRatio);
+    }
     let canvas;
     try {
       canvas = cropper.getCroppedCanvas({
@@ -1125,20 +1150,21 @@
 
   function initCropperOnImage() {
     const preset = cropPreset();
+    const freeCrop = Boolean(preset.freeCrop);
     cropper = new Cropper(cropImage, {
-      aspectRatio: preset.aspectRatio,
+      aspectRatio: Number.isFinite(preset.aspectRatio) ? preset.aspectRatio : NaN,
       viewMode: 1,
-      dragMode: "move",
-      autoCropArea: 1,
+      dragMode: freeCrop ? "crop" : "move",
+      autoCropArea: freeCrop ? 0.85 : 1,
       restore: false,
       guides: true,
-      center: false,
+      center: freeCrop,
       highlight: true,
       background: false,
       modal: true,
-      cropBoxMovable: false,
-      cropBoxResizable: false,
-      toggleDragModeOnDblclick: false,
+      cropBoxMovable: freeCrop,
+      cropBoxResizable: freeCrop,
+      toggleDragModeOnDblclick: freeCrop,
       responsive: true,
       ready() {
         const imageData = cropper.getImageData();
@@ -1263,8 +1289,8 @@
         if (cropper) {
           setBanner(cropStatus, "Uploading cropped image…", "");
           const canvas = cropper.getCroppedCanvas({
-            width: preset.outW,
-            height: preset.outH,
+            maxWidth: preset.outMaxW || 2000,
+            maxHeight: preset.outMaxH || 800,
             imageSmoothingQuality: "high",
           });
           if (!canvas) throw new Error("Could not create cropped image");
