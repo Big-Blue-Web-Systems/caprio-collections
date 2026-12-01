@@ -143,7 +143,7 @@ select {
   inset: 0;
   background:
     linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%),
-    url("../assets/brand/hero-bg.svg?v=4") center center / cover no-repeat;
+    url("../assets/brand/hero-bg.svg?v=5") center center / cover no-repeat;
   transform: scale(1.02);
   animation: heroDrift 18s ease-in-out infinite alternate;
 }

@@ -114,7 +114,7 @@
   function applyHeroMedia(el, heroImage, resolvedUrl) {
     const overlay =
       "linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%)";
-    const fallback = `${SITE.base}/assets/brand/hero-bg.svg?v=4`;
+    const fallback = `${SITE.base}/assets/brand/hero-bg.svg?v=5`;
     const imageUrl =
       resolvedUrl || (heroImage ? assetUrl(heroImage) : fallback);
     el.style.backgroundImage = `${overlay}, url("${imageUrl}")`;
