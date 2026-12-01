@@ -77,10 +77,10 @@
     },
     logo: {
       title: "Change logo",
-      hint: "Pick a style, then drag the crop edges/corners to frame just the logo. It will auto-scale to navbar height.",
+      hint: "Crop as tightly as you want around the mark — drag any edge/corner. The navbar scales it to nearly full height with light padding.",
       aspectRatio: NaN,
-      outMaxW: 2000,
-      outMaxH: 800,
+      outMaxW: 2400,
+      outMaxH: 1200,
       wide: false,
       freeCrop: true,
       frameClass: "is-free",
@@ -99,6 +99,7 @@
   let cropMode = null; // 'thumb' | 'gallery' | 'hero' | 'favicon' | 'logo'
   let cropObjectUrl = null;
   let cropReplaceGalleryIndex = null;
+  let pendingLogoSourceBlob = null;
   let zoomMin = 0.1;
   let zoomMax = 3;
   let zoomSyncing = false;
@@ -991,7 +992,8 @@
   function existingCropPath(mode) {
     if (mode === "hero") return copyState.heroImage || "";
     if (mode === "favicon") return copyState.favicon || "";
-    if (mode === "logo") return copyState.logoImage || "";
+    // Prefer original upload so re-crop can expand beyond the last tight cut
+    if (mode === "logo") return copyState.logoSource || copyState.logoImage || "";
     if (mode === "thumb") {
       return document.getElementById("product-thumbnail").value.trim();
     }
@@ -1019,6 +1021,7 @@
 
   function openCropper(mode, opts = {}) {
     cropMode = mode;
+    pendingLogoSourceBlob = null;
     cropReplaceGalleryIndex = Number.isInteger(opts.galleryIndex)
       ? opts.galleryIndex
       : null;
@@ -1094,6 +1097,7 @@
     cropModal.setAttribute("aria-hidden", "true");
     cropMode = null;
     cropReplaceGalleryIndex = null;
+    pendingLogoSourceBlob = null;
   }
 
   function syncZoomSlider() {
@@ -1153,9 +1157,9 @@
     const freeCrop = Boolean(preset.freeCrop);
     cropper = new Cropper(cropImage, {
       aspectRatio: Number.isFinite(preset.aspectRatio) ? preset.aspectRatio : NaN,
-      viewMode: 1,
-      dragMode: freeCrop ? "crop" : "move",
-      autoCropArea: freeCrop ? 0.85 : 1,
+      viewMode: freeCrop ? 0 : 1,
+      dragMode: "move",
+      autoCropArea: freeCrop ? 0.6 : 1,
       restore: false,
       guides: true,
       center: freeCrop,
@@ -1164,7 +1168,9 @@
       modal: true,
       cropBoxMovable: freeCrop,
       cropBoxResizable: freeCrop,
-      toggleDragModeOnDblclick: freeCrop,
+      toggleDragModeOnDblclick: false,
+      minCropBoxWidth: freeCrop ? 4 : 0,
+      minCropBoxHeight: freeCrop ? 4 : 0,
       responsive: true,
       ready() {
         const imageData = cropper.getImageData();
@@ -1191,6 +1197,10 @@
     if (!file.type.startsWith("image/")) {
       setBanner(cropStatus, "Please choose an image file.", "error");
       return;
+    }
+
+    if (cropMode === "logo") {
+      pendingLogoSourceBlob = file;
     }
 
     destroyCropper();
@@ -1288,9 +1298,26 @@
 
         if (cropper) {
           setBanner(cropStatus, "Uploading cropped image…", "");
+          if (pendingLogoSourceBlob) {
+            const srcExt = /\.png$/i.test(pendingLogoSourceBlob.name || "")
+              ? "png"
+              : pendingLogoSourceBlob.type === "image/png"
+                ? "png"
+                : "jpg";
+            const srcName = `logo-source-${Date.now()}.${srcExt}`;
+            const srcPath = `assets/brand/${srcName}`;
+            await GitHub.uploadBlob(
+              srcPath,
+              pendingLogoSourceBlob,
+              `Upload ${srcName}`
+            );
+            rememberLocalAsset(srcPath, pendingLogoSourceBlob);
+            copyState.logoSource = srcPath;
+            pendingLogoSourceBlob = null;
+          }
           const canvas = cropper.getCroppedCanvas({
-            maxWidth: preset.outMaxW || 2000,
-            maxHeight: preset.outMaxH || 800,
+            maxWidth: preset.outMaxW || 2400,
+            maxHeight: preset.outMaxH || 1200,
             imageSmoothingQuality: "high",
           });
           if (!canvas) throw new Error("Could not create cropped image");

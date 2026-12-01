@@ -70,12 +70,13 @@ select {
 }
 
 .site-header__inner {
+  --nav-pad-y: 0.4rem;
+  --nav-logo-height: 3.15rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.2rem 0;
-  min-height: 3.5rem;
+  padding: var(--nav-pad-y) 0;
 }
 
 .brand {
@@ -90,17 +91,16 @@ select {
   text-decoration: none;
   min-width: 0;
   max-width: calc(100% - 5.5rem);
-  height: 3.1rem;
+  height: var(--nav-logo-height);
 }
 
 .brand__logo {
-  height: 100%;
+  height: var(--nav-logo-height);
   width: auto;
-  max-height: 100%;
   max-width: none;
   object-fit: contain;
   object-position: left center;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 
 .brand__text {
@@ -113,7 +113,7 @@ select {
 
 .brand[data-logo-mode="image"] .brand__logo,
 .brand[data-logo-mode="image-text"] .brand__logo {
-  height: 100%;
+  height: var(--nav-logo-height);
 }
 
 .nav-link {

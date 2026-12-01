@@ -18,6 +18,7 @@
     heroImage: "",
     favicon: "",
     logoImage: "",
+    logoSource: "",
     logoMode: "text",
     detailAffiliateCta: "Shop this pick",
     detailNoDescription: "No description yet.",
@@ -55,6 +56,7 @@
       if (typeof raw.heroImage === "string") next.heroImage = raw.heroImage;
       if (typeof raw.favicon === "string") next.favicon = raw.favicon;
       if (typeof raw.logoImage === "string") next.logoImage = raw.logoImage;
+      if (typeof raw.logoSource === "string") next.logoSource = raw.logoSource;
       if (LOGO_MODES.includes(raw.logoMode)) next.logoMode = raw.logoMode;
     }
     return next;
