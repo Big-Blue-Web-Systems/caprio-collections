@@ -63,6 +63,8 @@
   let zoomMax = 3;
   let zoomSyncing = false;
   let galleryDraft = [];
+  /** path -> blob: URL so admin thumbs show immediately before Pages deploys */
+  const localAssetUrls = new Map();
   let copySaveSeq = 0;
   let copySaveChain = Promise.resolve();
   let copySaveQueued = false;
@@ -230,7 +232,19 @@
     `;
 
     const heroMedia = landingPreview.querySelector("[data-hero-media]");
-    if (heroMedia) SiteCopy.applyHeroMedia(heroMedia, copyState.heroImage || "");
+    if (heroMedia) {
+      const heroPath = copyState.heroImage || "";
+      if (heroPath && localAssetUrls.has(heroPath)) {
+        const overlay =
+          "linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%)";
+        heroMedia.style.backgroundImage = `${overlay}, url("${localAssetUrls.get(heroPath)}")`;
+        heroMedia.style.backgroundPosition = "center center";
+        heroMedia.style.backgroundSize = "cover";
+        heroMedia.style.backgroundRepeat = "no-repeat";
+      } else {
+        SiteCopy.applyHeroMedia(heroMedia, heroPath);
+      }
+    }
   }
 
   function scheduleCopySave() {
@@ -627,8 +641,22 @@
     }
   }
 
+  function rememberLocalAsset(path, blob) {
+    if (!path || !blob) return "";
+    const prev = localAssetUrls.get(path);
+    if (prev) URL.revokeObjectURL(prev);
+    const url = URL.createObjectURL(blob);
+    localAssetUrls.set(path, url);
+    return url;
+  }
+
+  function resolveAssetSrc(path) {
+    if (!path) return assetUrl("assets/brand/placeholder.svg");
+    return localAssetUrls.get(path) || assetUrl(path);
+  }
+
   function productThumbSrc(path) {
-    return path ? assetUrl(path) : assetUrl("assets/brand/placeholder.svg");
+    return resolveAssetSrc(path);
   }
 
   function normalizeAffiliateUrl(value) {
@@ -812,7 +840,7 @@
       .map(
         (src, i) => `
         <div style="position:relative;width:72px;height:72px">
-          <img src="${assetUrl(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" />
+          <img src="${resolveAssetSrc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" />
           <button type="button" data-remove-gallery="${i}" class="btn btn-danger btn-sm" style="position:absolute;top:-6px;right:-6px;padding:0.15rem 0.4rem">×</button>
         </div>`
       )
@@ -1018,6 +1046,7 @@
         const filename = `hero-${Date.now()}.jpg`;
         const path = `assets/brand/${filename}`;
         await GitHub.uploadBlob(path, blob, `Upload hero ${filename}`);
+        rememberLocalAsset(path, blob);
         copyState.heroImage = path;
         await saveCopy();
         renderLandingPreview();
@@ -1041,10 +1070,11 @@
 
       setBanner(appStatus, "Uploading image…", "");
       await GitHub.uploadBlob(path, blob, `Upload ${filename}`);
+      const localUrl = rememberLocalAsset(path, blob);
 
       if (cropMode === "thumb") {
         document.getElementById("product-thumbnail").value = path;
-        document.getElementById("product-thumb-preview").src = assetUrl(path);
+        document.getElementById("product-thumb-preview").src = localUrl;
       } else {
         galleryDraft.push(path);
         renderGalleryDraft();
