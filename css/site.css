@@ -143,25 +143,12 @@ select {
   inset: 0;
   background:
     linear-gradient(180deg, rgba(21, 32, 28, 0.15) 0%, rgba(21, 32, 28, 0.72) 100%),
-    url("../assets/brand/hero-bg.svg?v=3") center center / cover no-repeat;
+    url("../assets/brand/hero-bg.svg?v=4") center center / cover no-repeat;
   transform: scale(1.02);
   animation: heroDrift 18s ease-in-out infinite alternate;
 }
 
 .hero__glow {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(46vw, 300px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero.has-custom-hero .hero__glow {
   display: none;
 }
 
@@ -612,6 +599,14 @@ mark.search-hit {
 
 .btn:hover {
   transform: translateY(-1px);
+}
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  pointer-events: none;
 }
 
 .btn-primary {
@@ -1235,6 +1230,10 @@ mark.search-hit {
 .crop-side {
   display: grid;
   gap: 0.85rem;
+  align-content: start;
+  max-height: min(70vh, 720px);
+  overflow: auto;
+  padding-right: 0.15rem;
 }
 
 .crop-preview-frame {
@@ -1286,8 +1285,21 @@ mark.search-hit {
 }
 
 .crop-side__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
   flex-direction: column;
   align-items: stretch;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+  padding: 0.65rem 0 0.15rem;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.96) 18%,
+    #fff 40%
+  );
 }
 
 .crop-side__actions .btn {

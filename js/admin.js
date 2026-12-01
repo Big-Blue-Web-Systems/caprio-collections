@@ -29,7 +29,7 @@
   const DEFAULT_BRAND = {
     hero: "assets/brand/hero-bg.svg",
     favicon: "assets/brand/placeholder.svg",
-    logo: "assets/brand/caprio-logo.png",
+    logo: "assets/brand/placeholder.svg",
     product: "assets/brand/placeholder.svg",
   };
 
@@ -1031,9 +1031,14 @@
   function refreshRestoreDefaultState() {
     const btn = document.getElementById("btn-restore-default");
     if (!btn) return;
-    // Available whenever the modal isn't already showing the stock default
-    btn.disabled = Boolean(cropShowingDefault) && !hasCustomCropImage();
     btn.hidden = false;
+    // Keep visible; only disable when already on the stock default with nothing custom saved
+    const alreadyDefault =
+      Boolean(cropShowingDefault) && !hasCustomCropImage(cropMode);
+    btn.disabled = alreadyDefault;
+    btn.title = alreadyDefault
+      ? "Already using the default image"
+      : "Remove the uploaded image and restore the site default";
   }
 
   function clearCropPreview() {
