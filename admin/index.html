@@ -261,6 +261,32 @@
               </div>
             </div>
             <aside class="crop-side">
+              <div id="logo-mode-panel" class="logo-mode-panel hidden">
+                <p class="landing-preview__seo-label">Navbar logo style</p>
+                <div class="logo-mode-cards" role="radiogroup" aria-label="Logo display mode">
+                  <label class="logo-mode-card">
+                    <input type="radio" name="crop-logo-mode" value="text" />
+                    <span class="logo-mode-card__body">
+                      <strong>Text only</strong>
+                      <span>Use the navbar brand text with no image.</span>
+                    </span>
+                  </label>
+                  <label class="logo-mode-card">
+                    <input type="radio" name="crop-logo-mode" value="image" />
+                    <span class="logo-mode-card__body">
+                      <strong>Image only</strong>
+                      <span>Show the uploaded logo by itself.</span>
+                    </span>
+                  </label>
+                  <label class="logo-mode-card">
+                    <input type="radio" name="crop-logo-mode" value="image-text" />
+                    <span class="logo-mode-card__body">
+                      <strong>Image + text</strong>
+                      <span>Show the logo beside the brand text.</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
               <p class="landing-preview__seo-label">Final cut preview</p>
               <div class="crop-preview-frame" id="crop-preview-frame">
                 <canvas id="crop-preview-canvas" width="320" height="320"></canvas>
