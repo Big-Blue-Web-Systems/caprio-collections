@@ -8,13 +8,13 @@
   "heroCta": "Browse collections",
   "sectionKicker": "Collections",
   "sectionTitle": "Explore Collections",
-  "searchPlaceholder": "Search collections & products",
+  "footerText": "© Caprio Collections. Affiliate links may earn a commission.",
   "tileAffiliateCta": "Buy Now",
+  "searchPlaceholder": "Search collections & products",
   "heroImage": "",
-  "favicon": "",
+  "favicon": "assets/brand/favicon-1796084498392.png",
   "logoImage": "",
   "logoMode": "text",
-  "footerText": "© Caprio Collections. Affiliate links may earn a commission.",
   "detailAffiliateCta": "Buy Now",
   "detailNoDescription": "No description yet."
 }
