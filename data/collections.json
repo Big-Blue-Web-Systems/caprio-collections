@@ -152,6 +152,16 @@
           "order": 6
         },
         {
+          "id": "prd_mxw4hw6s_wirru7",
+          "title": "Fringe chandelier",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0iLU5LtR",
+          "thumbnail": "assets/products/prd_mxw4hw6s_wirru7/thumb-1797787920606.jpg",
+          "images": [],
+          "archived": false,
+          "order": 7
+        },
+        {
           "id": "prd_mxw440wf_2snbwp",
           "title": "Party Favors",
           "description": "",
@@ -159,7 +169,7 @@
           "thumbnail": "assets/products/prd_mxw440wf_2snbwp/thumb-1797787251087.jpg",
           "images": [],
           "archived": false,
-          "order": 7
+          "order": 8
         },
         {
           "id": "prd_mxw3gdm2_r4mugp",
@@ -169,7 +179,7 @@
           "thumbnail": "assets/products/prd_mxw3gdm2_r4mugp/thumb-1797786147818.jpg",
           "images": [],
           "archived": false,
-          "order": 8
+          "order": 9
         },
         {
           "id": "prd_mxw3rlug_z1509k",
@@ -179,7 +189,7 @@
           "thumbnail": "assets/products/prd_mxw3rlug_z1509k/thumb-1797786832352.jpg",
           "images": [],
           "archived": false,
-          "order": 9
+          "order": 10
         },
         {
           "id": "prd_mxw3u7r5_hgvo0m",
@@ -189,7 +199,7 @@
           "thumbnail": "assets/products/prd_mxw3u7r5_hgvo0m/thumb-1797786793409.jpg",
           "images": [],
           "archived": false,
-          "order": 10
+          "order": 11
         },
         {
           "id": "prd_mxw4fqbb_f4a8g5",
@@ -197,16 +207,6 @@
           "description": "The floral woven rug I used is sold out, but this is a similar vibe",
           "affiliateUrl": "https://link.amazon/B09a8IXQo",
           "thumbnail": "assets/products/prd_mxw4fqbb_f4a8g5/thumb-1797787797239.jpg",
-          "images": [],
-          "archived": false,
-          "order": 11
-        },
-        {
-          "id": "prd_mxw4hw6s_wirru7",
-          "title": "Fringe chandelier",
-          "description": "",
-          "affiliateUrl": "https://link.amazon/B0iLU5LtR",
-          "thumbnail": "assets/products/prd_mxw4hw6s_wirru7/thumb-1797787920606.jpg",
           "images": [],
           "archived": false,
           "order": 12
