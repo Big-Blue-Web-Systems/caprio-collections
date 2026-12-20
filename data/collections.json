@@ -170,6 +170,16 @@
           "images": [],
           "archived": false,
           "order": 8
+        },
+        {
+          "id": "prd_mxw440wf_2snbwp",
+          "title": "Party Favors",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B02y0KYl6",
+          "thumbnail": "assets/products/prd_mxw440wf_2snbwp/thumb-1797787251087.jpg",
+          "images": [],
+          "archived": false,
+          "order": 9
         }
       ]
     }
