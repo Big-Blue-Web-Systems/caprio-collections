@@ -160,6 +160,16 @@
           "images": [],
           "archived": false,
           "order": 7
+        },
+        {
+          "id": "prd_mxw42dz2_suhyno",
+          "title": "Pink Cowgirl Hat",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B01NWro66",
+          "thumbnail": "assets/products/prd_mxw42dz2_suhyno/thumb-1797787174718.jpg",
+          "images": [],
+          "archived": false,
+          "order": 8
         }
       ]
     }
