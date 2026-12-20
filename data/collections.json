@@ -100,6 +100,16 @@
           "images": [],
           "archived": false,
           "order": 1
+        },
+        {
+          "id": "prd_mxw3gdm2_r4mugp",
+          "title": "Giant cactus",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B02BfvPbM",
+          "thumbnail": "assets/products/prd_mxw3gdm2_r4mugp/thumb-1797786147818.jpg",
+          "images": [],
+          "archived": false,
+          "order": 2
         }
       ]
     }
