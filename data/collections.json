@@ -132,21 +132,21 @@
           "order": 4
         },
         {
-          "id": "prd_mxw3gdm2_r4mugp",
-          "title": "Giant cactus",
-          "description": "",
-          "affiliateUrl": "https://link.amazon/B02BfvPbM",
-          "thumbnail": "assets/products/prd_mxw3gdm2_r4mugp/thumb-1797786147818.jpg",
-          "images": [],
-          "archived": false,
-          "order": 5
-        },
-        {
           "id": "prd_mxw4c2za_ke89u2",
           "title": "Twinkle light",
           "description": "",
           "affiliateUrl": "https://link.amazon/B0j9Cf2Cu",
           "thumbnail": "assets/products/prd_mxw4c2za_ke89u2/thumb-1797787627030.jpg",
+          "images": [],
+          "archived": false,
+          "order": 5
+        },
+        {
+          "id": "prd_mxw3gdm2_r4mugp",
+          "title": "Giant cactus",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B02BfvPbM",
+          "thumbnail": "assets/products/prd_mxw3gdm2_r4mugp/thumb-1797786147818.jpg",
           "images": [],
           "archived": false,
           "order": 6
