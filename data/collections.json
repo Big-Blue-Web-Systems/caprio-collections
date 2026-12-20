@@ -220,6 +220,16 @@
       "order": 4,
       "products": [
         {
+          "id": "prd_mxw4xlel_bpjynf",
+          "title": "Balloon Arch",
+          "description": "Two different color variations depending on your preference",
+          "affiliateUrl": "https://link.amazon/B00x340Hn",
+          "thumbnail": "assets/products/prd_mxw4xlel_bpjynf/thumb-1797788630685.jpg",
+          "images": [],
+          "archived": false,
+          "order": 0
+        },
+        {
           "id": "prd_mxw4nubo_egksy1",
           "title": "4FT Marquee Numbers",
           "description": "",
@@ -227,7 +237,7 @@
           "thumbnail": "assets/products/prd_mxw4nubo_egksy1/thumb-1797788175684.jpg",
           "images": [],
           "archived": false,
-          "order": 0
+          "order": 1
         },
         {
           "id": "prd_mxw4pwqi_mtwrpk",
@@ -237,7 +247,7 @@
           "thumbnail": "",
           "images": [],
           "archived": false,
-          "order": 1
+          "order": 2
         },
         {
           "id": "prd_mxw4tqc8_8t6mk0",
@@ -247,7 +257,7 @@
           "thumbnail": "assets/products/prd_mxw4tqc8_8t6mk0/thumb-1797788468636.jpg",
           "images": [],
           "archived": false,
-          "order": 2
+          "order": 3
         },
         {
           "id": "prd_mxw4w44n_hqjvfd",
@@ -255,16 +265,6 @@
           "description": "",
           "affiliateUrl": "https://link.amazon/B0fixI1Ht",
           "thumbnail": "assets/products/prd_mxw4w44n_hqjvfd/thumb-1797788561639.jpg",
-          "images": [],
-          "archived": false,
-          "order": 3
-        },
-        {
-          "id": "prd_mxw4xlel_bpjynf",
-          "title": "Balloon Arch",
-          "description": "Two different color variations depending on your preference",
-          "affiliateUrl": "https://link.amazon/B00x340Hn",
-          "thumbnail": "assets/products/prd_mxw4xlel_bpjynf/thumb-1797788630685.jpg",
           "images": [],
           "archived": false,
           "order": 4
