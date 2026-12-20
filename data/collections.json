@@ -142,6 +142,16 @@
           "order": 5
         },
         {
+          "id": "prd_mxw4c2za_ke89u2",
+          "title": "Twinkle light",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0j9Cf2Cu",
+          "thumbnail": "assets/products/prd_mxw4c2za_ke89u2/thumb-1797787627030.jpg",
+          "images": [],
+          "archived": false,
+          "order": 6
+        },
+        {
           "id": "prd_mxw3rlug_z1509k",
           "title": "Grass Rug",
           "description": "",
@@ -149,7 +159,7 @@
           "thumbnail": "assets/products/prd_mxw3rlug_z1509k/thumb-1797786832352.jpg",
           "images": [],
           "archived": false,
-          "order": 6
+          "order": 7
         },
         {
           "id": "prd_mxw3u7r5_hgvo0m",
@@ -159,7 +169,7 @@
           "thumbnail": "assets/products/prd_mxw3u7r5_hgvo0m/thumb-1797786793409.jpg",
           "images": [],
           "archived": false,
-          "order": 7
+          "order": 8
         },
         {
           "id": "prd_mxw42dz2_suhyno",
@@ -169,7 +179,7 @@
           "thumbnail": "assets/products/prd_mxw42dz2_suhyno/thumb-1797787174718.jpg",
           "images": [],
           "archived": false,
-          "order": 8
+          "order": 9
         },
         {
           "id": "prd_mxw440wf_2snbwp",
@@ -177,16 +187,6 @@
           "description": "",
           "affiliateUrl": "https://link.amazon/B02y0KYl6",
           "thumbnail": "assets/products/prd_mxw440wf_2snbwp/thumb-1797787251087.jpg",
-          "images": [],
-          "archived": false,
-          "order": 9
-        },
-        {
-          "id": "prd_mxw4c2za_ke89u2",
-          "title": "Twinkle light",
-          "description": "",
-          "affiliateUrl": "https://link.amazon/B0j9Cf2Cu",
-          "thumbnail": "assets/products/prd_mxw4c2za_ke89u2/thumb-1797787627030.jpg",
           "images": [],
           "archived": false,
           "order": 10
