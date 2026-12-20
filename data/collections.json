@@ -200,6 +200,16 @@
           "images": [],
           "archived": false,
           "order": 11
+        },
+        {
+          "id": "prd_mxw4hw6s_wirru7",
+          "title": "Fringe chandelier",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0iLU5LtR",
+          "thumbnail": "assets/products/prd_mxw4hw6s_wirru7/thumb-1797787920606.jpg",
+          "images": [],
+          "archived": false,
+          "order": 12
         }
       ]
     }
