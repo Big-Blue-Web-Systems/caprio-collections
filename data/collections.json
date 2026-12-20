@@ -218,7 +218,18 @@
       "title": "It's Fun to Be One",
       "archived": false,
       "order": 4,
-      "products": []
+      "products": [
+        {
+          "id": "prd_mxw4nubo_egksy1",
+          "title": "4FT Marquee Numbers",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B05HUnsse",
+          "thumbnail": "assets/products/prd_mxw4nubo_egksy1/thumb-1797788175684.jpg",
+          "images": [],
+          "archived": false,
+          "order": 0
+        }
+      ]
     }
   ]
 }
