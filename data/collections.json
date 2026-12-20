@@ -90,6 +90,16 @@
           "images": [],
           "archived": false,
           "order": 0
+        },
+        {
+          "id": "prd_mxw3cy55_uv416h",
+          "title": "Triangle Garland Banner",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0bE194Fv",
+          "thumbnail": "assets/products/prd_mxw3cy55_uv416h/thumb-1797785987801.jpg",
+          "images": [],
+          "archived": false,
+          "order": 1
         }
       ]
     }
