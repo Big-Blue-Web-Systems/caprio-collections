@@ -228,6 +228,16 @@
           "images": [],
           "archived": false,
           "order": 0
+        },
+        {
+          "id": "prd_mxw4pwqi_mtwrpk",
+          "title": "High chair Banner",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B05HUnsse",
+          "thumbnail": "",
+          "images": [],
+          "archived": false,
+          "order": 1
         }
       ]
     }
