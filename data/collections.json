@@ -248,6 +248,18 @@
           "images": [],
           "archived": false,
           "order": 2
+        },
+        {
+          "id": "prd_mxw4vdk7_3kwooc",
+          "title": "Twinkle lights",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0fixI1Ht",
+          "thumbnail": "",
+          "images": [
+            "assets/products/prd_mxw4vdk7_3kwooc/gallery-1797788527207.jpg"
+          ],
+          "archived": false,
+          "order": 3
         }
       ]
     }
