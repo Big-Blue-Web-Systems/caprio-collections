@@ -142,6 +142,16 @@
           "order": 5
         },
         {
+          "id": "prd_mxw42dz2_suhyno",
+          "title": "Pink Cowgirl Hat",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B01NWro66",
+          "thumbnail": "assets/products/prd_mxw42dz2_suhyno/thumb-1797787174718.jpg",
+          "images": [],
+          "archived": false,
+          "order": 6
+        },
+        {
           "id": "prd_mxw3gdm2_r4mugp",
           "title": "Giant cactus",
           "description": "",
@@ -149,7 +159,7 @@
           "thumbnail": "assets/products/prd_mxw3gdm2_r4mugp/thumb-1797786147818.jpg",
           "images": [],
           "archived": false,
-          "order": 6
+          "order": 7
         },
         {
           "id": "prd_mxw3rlug_z1509k",
@@ -159,7 +169,7 @@
           "thumbnail": "assets/products/prd_mxw3rlug_z1509k/thumb-1797786832352.jpg",
           "images": [],
           "archived": false,
-          "order": 7
+          "order": 8
         },
         {
           "id": "prd_mxw3u7r5_hgvo0m",
@@ -167,16 +177,6 @@
           "description": "",
           "affiliateUrl": "https://link.amazon/B0gchYx9c",
           "thumbnail": "assets/products/prd_mxw3u7r5_hgvo0m/thumb-1797786793409.jpg",
-          "images": [],
-          "archived": false,
-          "order": 8
-        },
-        {
-          "id": "prd_mxw42dz2_suhyno",
-          "title": "Pink Cowgirl Hat",
-          "description": "",
-          "affiliateUrl": "https://link.amazon/B01NWro66",
-          "thumbnail": "assets/products/prd_mxw42dz2_suhyno/thumb-1797787174718.jpg",
           "images": [],
           "archived": false,
           "order": 9
