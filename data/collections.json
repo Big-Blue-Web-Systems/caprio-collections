@@ -92,26 +92,6 @@
           "order": 0
         },
         {
-          "id": "prd_mxw3cy55_uv416h",
-          "title": "Triangle Garland Banner",
-          "description": "",
-          "affiliateUrl": "https://link.amazon/B0bE194Fv",
-          "thumbnail": "assets/products/prd_mxw3cy55_uv416h/thumb-1797785987801.jpg",
-          "images": [],
-          "archived": false,
-          "order": 1
-        },
-        {
-          "id": "prd_mxw3gdm2_r4mugp",
-          "title": "Giant cactus",
-          "description": "",
-          "affiliateUrl": "https://link.amazon/B02BfvPbM",
-          "thumbnail": "assets/products/prd_mxw3gdm2_r4mugp/thumb-1797786147818.jpg",
-          "images": [],
-          "archived": false,
-          "order": 2
-        },
-        {
           "id": "prd_mxw3inyf_7rviqs",
           "title": "Star Balloon",
           "description": "",
@@ -120,6 +100,26 @@
           "images": [
             "assets/products/prd_mxw3inyf_7rviqs/gallery-1797786254535.jpg"
           ],
+          "archived": false,
+          "order": 1
+        },
+        {
+          "id": "prd_mxw3cy55_uv416h",
+          "title": "Triangle Garland Banner",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0bE194Fv",
+          "thumbnail": "assets/products/prd_mxw3cy55_uv416h/thumb-1797785987801.jpg",
+          "images": [],
+          "archived": false,
+          "order": 2
+        },
+        {
+          "id": "prd_mxw3gdm2_r4mugp",
+          "title": "Giant cactus",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B02BfvPbM",
+          "thumbnail": "assets/products/prd_mxw3gdm2_r4mugp/thumb-1797786147818.jpg",
+          "images": [],
           "archived": false,
           "order": 3
         }
