@@ -80,7 +80,18 @@
       "title": "Cowgirl Birthday",
       "archived": false,
       "order": 3,
-      "products": []
+      "products": [
+        {
+          "id": "prd_mxw3akcc_ooxrq4",
+          "title": "Balloon Arch",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0az9wk7B",
+          "thumbnail": "assets/products/prd_mxw3akcc_ooxrq4/thumb-1797785876604.jpg",
+          "images": [],
+          "archived": false,
+          "order": 0
+        }
+      ]
     }
   ]
 }
