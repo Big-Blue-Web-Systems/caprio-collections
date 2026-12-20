@@ -288,6 +288,16 @@
           "images": [],
           "archived": false,
           "order": 6
+        },
+        {
+          "id": "prd_mxw57hrg_cjdoge",
+          "title": "Streamer pack",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0cEsRY9H",
+          "thumbnail": "assets/products/prd_mxw57hrg_cjdoge/thumb-1797789092524.jpg",
+          "images": [],
+          "archived": false,
+          "order": 7
         }
       ]
     }
