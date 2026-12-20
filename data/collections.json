@@ -328,6 +328,16 @@
           "images": [],
           "archived": false,
           "order": 10
+        },
+        {
+          "id": "prd_mxw5jplq_pj3aq4",
+          "title": "Hanging Lanterns",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B01unF9E2",
+          "thumbnail": "assets/products/prd_mxw5jplq_pj3aq4/thumb-1797789662558.jpg",
+          "images": [],
+          "archived": false,
+          "order": 11
         }
       ]
     }
