@@ -288,6 +288,16 @@
           "images": [],
           "archived": false,
           "order": 6
+        },
+        {
+          "id": "prd_mxw551gr_b4lm2t",
+          "title": "Streamer pack",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0afO2O5G",
+          "thumbnail": "assets/products/prd_mxw551gr_b4lm2t/thumb-1797788978091.jpg",
+          "images": [],
+          "archived": false,
+          "order": 7
         }
       ]
     }
