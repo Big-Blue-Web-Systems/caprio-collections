@@ -150,6 +150,16 @@
           "images": [],
           "archived": false,
           "order": 6
+        },
+        {
+          "id": "prd_mxw3zryd_qrsltl",
+          "title": "Fringe Backdrop",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B07sXiR0R",
+          "thumbnail": "assets/products/prd_mxw3zryd_qrsltl/thumb-1797787052869.jpg",
+          "images": [],
+          "archived": false,
+          "order": 7
         }
       ]
     }
