@@ -126,10 +126,8 @@
           "title": "Grass Rug",
           "description": "",
           "affiliateUrl": "https://link.amazon/A0iYNKB3g",
-          "thumbnail": "",
-          "images": [
-            "assets/products/prd_mxw3rlug_z1509k/gallery-1797786687849.jpg"
-          ],
+          "thumbnail": "assets/products/prd_mxw3rlug_z1509k/thumb-1797786832352.jpg",
+          "images": [],
           "archived": false,
           "order": 4
         },
