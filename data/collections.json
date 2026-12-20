@@ -258,6 +258,16 @@
           "images": [],
           "archived": false,
           "order": 3
+        },
+        {
+          "id": "prd_mxw4xlel_bpjynf",
+          "title": "Balloon Arch",
+          "description": "Two different color variations depending on your preference",
+          "affiliateUrl": "https://link.amazon/B00x340Hn",
+          "thumbnail": "assets/products/prd_mxw4xlel_bpjynf/thumb-1797788630685.jpg",
+          "images": [],
+          "archived": false,
+          "order": 4
         }
       ]
     }
