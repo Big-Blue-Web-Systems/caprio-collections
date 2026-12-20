@@ -140,6 +140,16 @@
           "images": [],
           "archived": false,
           "order": 5
+        },
+        {
+          "id": "prd_mxw3x0x8_eew1ky",
+          "title": "Tassel Garland",
+          "description": "",
+          "affiliateUrl": "https://link.amazon/B0alPxVPc",
+          "thumbnail": "assets/products/prd_mxw3x0x8_eew1ky/thumb-1797786924524.jpg",
+          "images": [],
+          "archived": false,
+          "order": 6
         }
       ]
     }
