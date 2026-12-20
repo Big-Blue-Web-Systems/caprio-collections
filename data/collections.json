@@ -96,10 +96,8 @@
           "title": "Star Balloon",
           "description": "",
           "affiliateUrl": "https://link.amazon/B09paLbXM",
-          "thumbnail": "",
-          "images": [
-            "assets/products/prd_mxw3inyf_7rviqs/gallery-1797786254535.jpg"
-          ],
+          "thumbnail": "assets/products/prd_mxw3inyf_7rviqs/thumb-1797786291615.jpg",
+          "images": [],
           "archived": false,
           "order": 1
         },
