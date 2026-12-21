@@ -11,6 +11,102 @@
 
   let catalog = { collections: [] };
   let activeQuery = "";
+  let deepLinkHandled = false;
+  let deepLinkProductId = "";
+  let deepLinkCollectionId = "";
+
+  function readDeepLink() {
+    const params = new URLSearchParams(window.location.search);
+    let product = (params.get("product") || "").trim();
+    let collection = (params.get("collection") || "").trim();
+
+    const hash = window.location.hash.replace(/^#/, "");
+    if (hash && !product && !collection) {
+      const hashParams = new URLSearchParams(hash.includes("=") ? hash : "");
+      product = (hashParams.get("product") || "").trim();
+      collection = (hashParams.get("collection") || "").trim();
+
+      const pathMatch = hash.match(/^(product|collection)\/(.+)$/i);
+      if (pathMatch) {
+        const value = decodeURIComponent(pathMatch[2]).trim();
+        if (pathMatch[1].toLowerCase() === "product") product = value;
+        else collection = value;
+      }
+    }
+
+    return { product, collection };
+  }
+
+  function cssEscape(value) {
+    if (window.CSS && typeof window.CSS.escape === "function") {
+      return window.CSS.escape(value);
+    }
+    return String(value).replace(/["\\]/g, "\\$&");
+  }
+
+  function scrollCollectionIntoView(section) {
+    const header = document.querySelector(".site-header");
+    const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
+    const top = section.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+  }
+
+  function applyDeepLink() {
+    const link = readDeepLink();
+    if (!link.product && !link.collection) return;
+
+    const visible = Store.publicView(catalog).collections;
+    let collection = null;
+    let product = null;
+
+    if (link.product) {
+      for (const col of visible) {
+        const match = col.products.find((p) => p.id === link.product);
+        if (match) {
+          collection = col;
+          product = match;
+          break;
+        }
+      }
+    }
+
+    if (!collection && link.collection) {
+      collection = visible.find((col) => col.id === link.collection) || null;
+    }
+
+    if (!collection) return;
+
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+
+    deepLinkCollectionId = collection.id;
+    deepLinkProductId = product ? product.id : "";
+
+    const section = listEl.querySelector(
+      `.collection[data-collection-id="${cssEscape(collection.id)}"]`
+    );
+    if (!section) return;
+
+    const toggle = section.querySelector(".collection__toggle");
+    if (toggle) openCollection(toggle, true);
+    section.classList.add("is-deep-link");
+
+    if (product) {
+      const card = section.querySelector(
+        `.product-card[data-product-id="${cssEscape(product.id)}"]`
+      );
+      if (card) card.classList.add("is-deep-link");
+    }
+
+    const reveal = () => scrollCollectionIntoView(section);
+    reveal();
+    requestAnimationFrame(reveal);
+    setTimeout(reveal, 400);
+    window.addEventListener("load", reveal, { once: true });
+
+    if (product) openDetail(product);
+  }
 
   function showStatus(message, type) {
     statusEl.textContent = message;
@@ -173,11 +269,13 @@
     listEl.innerHTML = collections
       .map((col, index) => {
         const count = col.products.length;
-        const forceOpen = searching || index === 0;
+        const forceOpen =
+          searching || index === 0 || col.id === deepLinkCollectionId;
         const colClass = [
           "collection",
           forceOpen ? "is-open" : "",
           col.collectionMatch ? "is-search-match" : "",
+          col.id === deepLinkCollectionId ? "is-deep-link" : "",
         ]
           .filter(Boolean)
           .join(" ");
@@ -187,6 +285,7 @@
             const cardClass = [
               "product-card",
               p.productMatch ? "is-search-match" : "",
+              p.id === deepLinkProductId ? "is-deep-link" : "",
             ]
               .filter(Boolean)
               .join(" ");
@@ -280,6 +379,10 @@
       SiteCopy.applyCopy(copy);
       catalog = data;
       render("");
+      if (!deepLinkHandled) {
+        deepLinkHandled = true;
+        applyDeepLink();
+      }
     })
     .catch((err) => {
       console.error(err);

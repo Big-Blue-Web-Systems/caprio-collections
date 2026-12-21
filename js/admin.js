@@ -528,6 +528,7 @@
                 <span>${p.archived ? "Hidden · " : ""}${escapeHtml(p.affiliateUrl || "No affiliate link")}</span>
               </div>
               <div class="product-admin__actions">
+                <button class="btn btn-ghost btn-sm" type="button" data-copy-product-link="${escapeHtml(p.id)}" data-col="${escapeHtml(col.id)}">Copy link</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-product="${p.id}" data-col="${col.id}">${p.archived ? "Unhide" : "Hide"}</button>
               </div>
             </div>`
@@ -544,6 +545,7 @@
                 <h3>${escapeHtml(col.title)} ${col.archived ? '<span class="chip archived">Hidden</span>' : ""}</h3>
               </div>
               <div class="form-actions">
+                <button class="btn btn-ghost btn-sm" type="button" data-copy-collection-link="${escapeHtml(col.id)}">Copy link</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-col="${col.id}">${col.archived ? "Unhide" : "Hide"}</button>
                 <button class="btn btn-primary btn-sm" type="button" data-add-product="${col.id}">Add product</button>
               </div>
@@ -829,6 +831,69 @@
     el.setAttribute("aria-hidden", "true");
   }
 
+  const PUBLIC_SITE_URL = "https://capriocollections.com/";
+
+  function deepLinkUrl(kind, id) {
+    const url = new URL(PUBLIC_SITE_URL);
+    url.searchParams.set(kind, id);
+    return url.toString();
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        // Fall through to the textarea copy below.
+      }
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (err) {
+      ok = false;
+    }
+    area.remove();
+    return ok;
+  }
+
+  function flashCopied(button, ok) {
+    if (!button) return;
+    const original = button.dataset.copyLabel || button.textContent;
+    button.dataset.copyLabel = original;
+    button.textContent = ok ? "Copied" : "Copy failed";
+    clearTimeout(button._copyTimer);
+    button._copyTimer = setTimeout(() => {
+      button.textContent = original;
+    }, 1600);
+  }
+
+  async function copyDeepLink(kind, id, button) {
+    const ok = await copyText(deepLinkUrl(kind, id));
+    flashCopied(button, ok);
+  }
+
+  function showDeepLinkField(fieldId, inputId, kind, id) {
+    const field = document.getElementById(fieldId);
+    const input = document.getElementById(inputId);
+    if (!field || !input) return;
+    if (!id) {
+      field.hidden = true;
+      input.value = "";
+      return;
+    }
+    input.value = deepLinkUrl(kind, id);
+    field.hidden = false;
+  }
+
   function openCollectionModal(collection) {
     document.getElementById("collection-edit-id").value = collection?.id || "";
     document.getElementById("collection-title").value = collection?.title || "";
@@ -850,6 +915,12 @@
       danger.hidden = true;
     }
 
+    showDeepLinkField(
+      "collection-deep-link-field",
+      "collection-deep-link",
+      "collection",
+      collection?.id || ""
+    );
     setBanner(document.getElementById("collection-modal-status"), "", "");
     openModal(collectionModal);
     setTimeout(() => document.getElementById("collection-title").focus(), 50);
@@ -975,6 +1046,12 @@
       danger.hidden = true;
     }
 
+    showDeepLinkField(
+      "product-deep-link-field",
+      "product-deep-link",
+      "product",
+      product?.id || ""
+    );
     setBanner(productModalStatus(), "", "");
     openModal(productModal);
     setTimeout(() => document.getElementById("product-title").focus(), 50);
@@ -1713,8 +1790,40 @@
     if (product) requestDeleteProduct(colId, product);
   });
 
+  document.getElementById("collection-copy-link").addEventListener("click", () => {
+    const id = document.getElementById("collection-edit-id").value;
+    if (id) copyDeepLink("collection", id, document.getElementById("collection-copy-link"));
+  });
+
+  document.getElementById("product-copy-link").addEventListener("click", () => {
+    const id = document.getElementById("product-id").value;
+    if (id) copyDeepLink("product", id, document.getElementById("product-copy-link"));
+  });
+
+  ["collection-deep-link", "product-deep-link"].forEach((id) => {
+    document.getElementById(id).addEventListener("focus", (e) => e.target.select());
+  });
+
   collectionsEl.addEventListener("click", async (e) => {
     if (e.target.closest("[data-drag-handle]")) return;
+
+    const copyProductBtn = e.target.closest("[data-copy-product-link]");
+    if (copyProductBtn) {
+      e.stopPropagation();
+      copyDeepLink("product", copyProductBtn.dataset.copyProductLink, copyProductBtn);
+      return;
+    }
+
+    const copyCollectionBtn = e.target.closest("[data-copy-collection-link]");
+    if (copyCollectionBtn) {
+      e.stopPropagation();
+      copyDeepLink(
+        "collection",
+        copyCollectionBtn.dataset.copyCollectionLink,
+        copyCollectionBtn
+      );
+      return;
+    }
 
     const archiveColBtn = e.target.closest("[data-archive-col]");
     if (archiveColBtn) {

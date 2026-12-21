@@ -11,6 +11,15 @@ Static affiliate collections site hosted on GitHub Pages. No database — produc
 
 (GitHub Pages fallback: https://big-blue-web-systems.github.io/caprio-collections/)
 
+## Deep links
+
+Product links open that product and scroll to its collection, with the collection expanded:
+
+- Product: https://capriocollections.com/?product=prd_cast_iron
+- Collection: https://capriocollections.com/?collection=col_home
+
+In admin, use **Copy link** on a collection or product to copy its link.
+
 ## Admin access
 
 Sign in at `/admin/` with the shared username and a fine-grained GitHub PAT for this repo (**Contents: Read and write**). Session credentials stay in `sessionStorage` for that browser tab only.

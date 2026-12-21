@@ -116,6 +116,15 @@
               <label for="collection-title">Collection title</label>
               <input id="collection-title" type="text" required autocomplete="off" />
             </div>
+            <div class="form-row deep-link-field" id="collection-deep-link-field" hidden>
+              <label for="collection-deep-link">Link to this collection</label>
+              <div class="deep-link-field__row">
+                <input id="collection-deep-link" type="text" readonly />
+                <button class="btn btn-secondary btn-sm" type="button" id="collection-copy-link">
+                  Copy link
+                </button>
+              </div>
+            </div>
             <div class="form-actions">
               <button class="btn btn-primary" type="submit" id="collection-submit">
                 Save collection
@@ -217,6 +226,15 @@
               <button class="btn btn-secondary btn-sm" type="button" id="btn-crop-gallery">
                 Add gallery photo
               </button>
+            </div>
+            <div class="form-row deep-link-field" id="product-deep-link-field" hidden>
+              <label for="product-deep-link">Link to this product</label>
+              <div class="deep-link-field__row">
+                <input id="product-deep-link" type="text" readonly />
+                <button class="btn btn-secondary btn-sm" type="button" id="product-copy-link">
+                  Copy link
+                </button>
+              </div>
             </div>
             <div class="form-actions">
               <button class="btn btn-primary" type="submit">Save product</button>

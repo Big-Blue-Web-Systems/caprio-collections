@@ -271,7 +271,17 @@ mark.search-hit {
   transform: translateY(-2px);
 }
 
+.collection.is-deep-link {
+  box-shadow: 0 0 0 2px rgba(91, 124, 110, 0.45), var(--shadow);
+}
+
+.product-card.is-deep-link {
+  border-color: rgba(91, 124, 110, 0.7);
+  box-shadow: 0 0 0 2px rgba(91, 124, 110, 0.55), var(--shadow);
+}
+
 .collection {
+  scroll-margin-top: 5.5rem;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -477,6 +487,11 @@ mark.search-hit {
 
 .modal.is-open {
   display: flex;
+}
+
+/* Confirm dialog opens over the collection and product editors. */
+#confirm-modal {
+  z-index: 60;
 }
 
 .modal__backdrop {
@@ -1058,6 +1073,17 @@ mark.search-hit {
 .product-admin__meta span {
   font-size: 0.8rem;
   color: var(--ink-soft);
+}
+
+.deep-link-field__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.deep-link-field__row input {
+  flex: 1;
+  min-width: 0;
 }
 
 .product-admin__actions {
