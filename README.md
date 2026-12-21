@@ -18,7 +18,7 @@ Product links open that product and scroll to its collection, with the collectio
 - Product: https://capriocollections.com/?product=prd_cast_iron
 - Collection: https://capriocollections.com/?collection=col_home
 
-In admin, use **Copy link** on a collection or product to copy its link.
+In admin, use **Copy Shareable Link** on a collection or product to copy its link.
 
 ## Admin access
 

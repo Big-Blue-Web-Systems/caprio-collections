@@ -528,7 +528,7 @@
                 <span>${p.archived ? "Hidden · " : ""}${escapeHtml(p.affiliateUrl || "No affiliate link")}</span>
               </div>
               <div class="product-admin__actions">
-                <button class="btn btn-ghost btn-sm" type="button" data-copy-product-link="${escapeHtml(p.id)}" data-col="${escapeHtml(col.id)}">Copy link</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-copy-product-link="${escapeHtml(p.id)}" data-col="${escapeHtml(col.id)}">Copy Shareable Link</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-product="${p.id}" data-col="${col.id}">${p.archived ? "Unhide" : "Hide"}</button>
               </div>
             </div>`
@@ -545,7 +545,7 @@
                 <h3>${escapeHtml(col.title)} ${col.archived ? '<span class="chip archived">Hidden</span>' : ""}</h3>
               </div>
               <div class="form-actions">
-                <button class="btn btn-ghost btn-sm" type="button" data-copy-collection-link="${escapeHtml(col.id)}">Copy link</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-copy-collection-link="${escapeHtml(col.id)}">Copy Shareable Link</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-archive-col="${col.id}">${col.archived ? "Unhide" : "Hide"}</button>
                 <button class="btn btn-primary btn-sm" type="button" data-add-product="${col.id}">Add product</button>
               </div>
